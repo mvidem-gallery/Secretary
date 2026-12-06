@@ -1,3 +1,8 @@
 # Writer: Architect only. change_id -> verdict pinned to commit_sha and patch_id.
 approved_contract_sha: null
-reviews: {}
+reviews:
+  be-0001:
+    verdict: reviewed-ok
+    commit_sha: 5130778a9f9450c30701d2260d8d6da89807885f
+    patch_id: 5b6e9b8c170f769f87dd38007922d6fce6ab12f2
+    notes: OpenAPI matches spec section 10 exactly; no secrets.
