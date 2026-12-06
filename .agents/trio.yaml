@@ -67,3 +67,8 @@ limits:
   big_files: 8
 dispatch:
   timeout_minutes: 60
+
+# private: personal use, no extra rules. public: published on public GitHub; Trio refuses commits and
+# merges that add secrets or personal data. Allow a finding in .agents/security/allowlist.txt.
+security:
+  visibility: public
