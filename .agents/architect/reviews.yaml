@@ -26,3 +26,8 @@ reviews:
     commit_sha: 0d9ab7eed2e11ed2c3978b5b153091f9afd0bddb
     patch_id: 932af93d63b50285e02e37ce89ab16e8c6fe0f60
     notes: Spec 6 layers in order, isSafe sets unsafe, 55 anonymizer tests with invented data; names layer skipped on lookup failure; watch contact lookup cost per notification (<50 ms budget). No secrets.
+  fe-0002:
+    verdict: reviewed-ok
+    commit_sha: 638555892063a8a30d6a51d49adb3a1dc023fc70
+    patch_id: 5d0871c4fe564ab2a35a92e8984205583839750e
+    notes: Screens per spec 8.1-8.4/8.6, server block disabled, dataset placeholder; READ_CONTACTS and battery-exemption permissions per 8.1; Backend needs filed in requests/0001. Compose tests compile only (no device). No secrets.
