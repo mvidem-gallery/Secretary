@@ -1,0 +1,30 @@
+{
+  "packages": [
+    "com.google.android.apps.messaging",
+    "com.samsung.android.messaging",
+    "com.android.mms",
+    "com.android.messaging",
+    "com.google.android.dialer",
+    "com.samsung.android.dialer",
+    "com.android.dialer",
+    "com.android.incallui",
+    "com.android.server.telecom",
+    "ua.privatbank.ap24",
+    "com.privat24",
+    "com.ukrsibbank.client.android",
+    "com.monobank",
+    "com.ftband.mono",
+    "ua.com.monobank",
+    "ua.oschadbank.online",
+    "ua.raiffeisen.myraif",
+    "ua.pumb.pumbmobile",
+    "ua.alfabank.mobile.android",
+    "ua.sensebank.app",
+    "ua.kredobank.kredomobile",
+    "com.ukrgasbank.mobile",
+    "ua.creditagricole.mobile",
+    "ua.bank.otp.mobile",
+    "ua.izibank.app",
+    "ua.abank.abank24"
+  ]
+}

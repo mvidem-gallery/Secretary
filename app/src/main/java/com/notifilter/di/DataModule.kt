@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.room.Room
 import com.notifilter.R
 import com.notifilter.anonymize.Anonymizer
-import com.notifilter.anonymize.PassThroughAnonymizer
+import com.notifilter.anonymize.AndroidContactNameSource
+import com.notifilter.anonymize.ContactNameSource
+import com.notifilter.anonymize.LayeredAnonymizer
+import com.notifilter.anonymize.SensitiveApps
 import com.notifilter.classify.Classifier
 import com.notifilter.classify.CompositeClassifier
 import com.notifilter.classify.DefaultRuleSettingsSource
@@ -57,6 +60,11 @@ object PipelineModule {
         return KeywordsProvider { parsed }
     }
 
+    @Provides @Singleton
+    fun sensitiveApps(@ApplicationContext context: Context): SensitiveApps = SensitiveApps.parse(
+        context.resources.openRawResource(R.raw.sensitive_apps).bufferedReader().use { it.readText() },
+    )
+
     /** Rules only for now; RemoteClassifier is wired in step 7. */
     @Provides @Singleton
     fun classifier(rules: RuleClassifier): Classifier = CompositeClassifier(rules)
@@ -65,6 +73,7 @@ object PipelineModule {
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class BindingsModule {
-    @Binds abstract fun anonymizer(impl: PassThroughAnonymizer): Anonymizer
+    @Binds abstract fun anonymizer(impl: LayeredAnonymizer): Anonymizer
+    @Binds abstract fun contactNames(impl: AndroidContactNameSource): ContactNameSource
     @Binds abstract fun ruleSettings(impl: DefaultRuleSettingsSource): RuleSettingsSource
 }
