@@ -30,3 +30,18 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+# Secrets and credentials (public repository)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+id_ecdsa*
+credentials.json
+*.tfstate*
+.netrc
+!.env.example
