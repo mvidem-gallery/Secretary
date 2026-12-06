@@ -7,3 +7,10 @@ changes:
     prompt: "0001"
     summary: Add shared API contract openapi.yaml (spec section 10.3, DatasetRow from 10.2)
     why_safe: null
+  - id: be-0002
+    class: big
+    branch: feat/notification-pipeline
+    status: active
+    prompt: "0001"
+    summary: Notification listener service, FilterPipeline, rule classifier, Room journal/app_rules/app_stats schema (plan step 2)
+    why_safe: null
