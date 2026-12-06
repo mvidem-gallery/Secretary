@@ -2,9 +2,40 @@
 out/
 !**/src/main/**/out/
 !**/src/test/**/out/
+.idea/*
+!.idea/codeStyles/
 
-### Kotlin ###
+### Gradle / Android ###
+.gradle/
+build/
+local.properties
+captures/
+*.apk
+*.aab
 .kotlin
+.cxx/
+
+### Human's local specs (not part of the repo) ###
+/01-android-app.md
+/02-training.md
+/03-server.md
+
+### Secrets and keys ###
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+id_ecdsa*
+credentials.json
+*.tfstate*
+.netrc
+*.jks
+*.keystore
 
 ### Eclipse ###
 .apt_generated
