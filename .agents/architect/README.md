@@ -16,3 +16,4 @@ Writer: Architect only.
 
 ## Human overrides
 (human commits reconciled at session start)
+- 633a283 (main): IntelliJ Kotlin skeleton (`src/Main.kt`, `.idea/`, `Secretary.iml`). No product decisions yet; untracked planning docs `01-android-app.md`, `02-training.md`, `03-server.md` sit in the root checkout.
