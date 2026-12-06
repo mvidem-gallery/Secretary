@@ -1,0 +1,276 @@
+openapi: 3.1.0
+info:
+  title: Notifilter server API
+  version: 1.0.0
+  description: Shared contract, spec section 10.3. Every request carries `Authorization: Bearer <token>`.
+servers:
+  - url: /v1
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Server health
+      responses:
+        "200":
+          description: Server is up.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /model:
+    get:
+      operationId: getModel
+      summary: Current model status
+      responses:
+        "200":
+          description: Model status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelStatus"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /classify:
+    post:
+      operationId: classify
+      summary: Classify 1-20 notifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassifyRequest"
+      responses:
+        "200":
+          description: One result per item.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassifyResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The model is not trained yet.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /labels:
+    post:
+      operationId: uploadLabels
+      summary: Upload up to 500 dataset rows
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LabelsRequest"
+      responses:
+        "200":
+          description: Upload result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabelsResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /train:
+    post:
+      operationId: startTraining
+      summary: Start training
+      responses:
+        "200":
+          description: Training status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrainResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    Unauthorized:
+      description: Wrong token.
+    Unprocessable:
+      description: Invalid data.
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, version]
+      properties:
+        status:
+          type: string
+          const: ok
+        version:
+          type: string
+          examples: ["1.0.0"]
+    ModelStatus:
+      type: object
+      required: [trained, model_version, metrics, threshold]
+      properties:
+        trained:
+          type: boolean
+        model_version:
+          type: [string, "null"]
+          examples: ["2026-12-06T03:00Z"]
+        metrics:
+          type: [object, "null"]
+          required: [recall_important, precision_noise]
+          properties:
+            recall_important:
+              type: number
+              examples: [0.98]
+            precision_noise:
+              type: number
+              examples: [0.93]
+        threshold:
+          type: number
+          examples: [0.15]
+    ClassifyItem:
+      type: object
+      required: [id, app, app_label, category, channel, title, text]
+      properties:
+        id:
+          type: string
+        app:
+          type: string
+        app_label:
+          type: string
+        category:
+          type: [string, "null"]
+        channel:
+          type: [string, "null"]
+        title:
+          type: string
+        text:
+          type: string
+    ClassifyRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/ClassifyItem"
+    ClassifyResult:
+      type: object
+      required: [id, p_important]
+      properties:
+        id:
+          type: string
+        p_important:
+          type: number
+          examples: [0.12]
+    ClassifyResponse:
+      type: object
+      required: [model_version, results]
+      properties:
+        model_version:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassifyResult"
+    DatasetRow:
+      type: object
+      required:
+        - id
+        - app
+        - app_label
+        - category
+        - channel
+        - title
+        - text
+        - posted_at
+        - label
+        - label_source
+        - weight
+        - duplicates
+        - rule_decision
+        - schema_version
+      properties:
+        id:
+          type: string
+        app:
+          type: string
+        app_label:
+          type: string
+        category:
+          type: [string, "null"]
+          description: Lower-case string or null.
+        channel:
+          type: [string, "null"]
+          description: Lower-case string or null.
+        title:
+          type: string
+        text:
+          type: string
+        posted_at:
+          type: integer
+          format: int64
+        label:
+          type: integer
+          enum: [0, 1]
+          description: 1 = important, 0 = noise.
+        label_source:
+          type: string
+          enum: [manual, rule, behavior_click, behavior_swipe]
+        weight:
+          type: number
+          description: manual = 1.0, rule = 0.6, behavior = 0.4.
+        duplicates:
+          type: integer
+        rule_decision:
+          type: string
+        schema_version:
+          type: integer
+          const: 1
+      example:
+        id: 4f1c…uuid
+        app: com.aliexpress.buyer
+        app_label: AliExpress
+        category: promo
+        channel: marketing
+        title: AliExpress
+        text: "[ІМ'Я], знижки до [СУМА] тільки сьогодні"
+        posted_at: 1765000000000
+        label: 0
+        label_source: manual
+        weight: 1.0
+        duplicates: 3
+        rule_decision: REMOVE
+        schema_version: 1
+    LabelsRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/DatasetRow"
+    LabelsResponse:
+      type: object
+      required: [accepted, duplicates]
+      properties:
+        accepted:
+          type: integer
+        duplicates:
+          type: integer
+    TrainResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [started, already_running]

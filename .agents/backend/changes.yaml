@@ -1,2 +1,9 @@
 # Writer: backend only. Register every big and medium change.
-changes: []
+changes:
+  - id: be-0001
+    class: big
+    branch: feat/server-api-contract
+    status: active
+    prompt: "0001"
+    summary: Add shared API contract openapi.yaml (spec section 10.3, DatasetRow from 10.2)
+    why_safe: null
