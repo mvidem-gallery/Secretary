@@ -1,9 +1,9 @@
 # Writer: architect-ops only.
 changes:
   - id: ops-0001
-    class: medium
+    class: big
     branch: feat/android-gradle-setup
-    status: merged
+    status: open
     prompt: "0001"
     summary: Replace the IntelliJ Kotlin module with an Android Gradle project (wrapper, version catalog, app module, gitignore)
     why_safe: Build scaffolding only, no product source; the old module held no code beyond a stub and the configuration resolves with gradlew help and dependency resolution.
