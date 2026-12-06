@@ -32,11 +32,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.notifilter.R
 import com.notifilter.classify.Action
-import com.notifilter.data.AppMode
-import com.notifilter.data.AppRule
-import com.notifilter.data.AppRuleDao
-import com.notifilter.data.JournalDao
 import com.notifilter.data.JournalEntry
+import com.notifilter.data.repo.JournalSource
 import com.notifilter.ui.common.ScreenScaffold
 import com.notifilter.ui.common.formatMinute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -84,15 +81,14 @@ fun buildJournalState(
 
 @HiltViewModel
 class JournalViewModel @Inject constructor(
-    journalDao: JournalDao,
-    private val appRuleDao: AppRuleDao,
+    private val journal: JournalSource,
     private val clock: Clock,
 ) : ViewModel() {
     private val query = MutableStateFlow("")
     private val appFilter = MutableStateFlow<String?>(null)
 
     val state: StateFlow<JournalUiState> =
-        combine(journalDao.observeAll(), query, appFilter) { entries, q, app -> buildJournalState(entries, q, app, clock) }
+        combine(journal.observe(), query, appFilter) { entries, q, app -> buildJournalState(entries, q, app, clock) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), JournalUiState())
 
     val today: LocalDate get() = LocalDate.now(clock)
@@ -100,9 +96,16 @@ class JournalViewModel @Inject constructor(
     fun setQuery(value: String) = query.update { value }
     fun setAppFilter(value: String?) = appFilter.update { value }
 
-    /** Existing Backend DAO: setting the app mode to "Завжди" is all this action needs. */
     fun alwaysKeep(packageName: String) {
-        viewModelScope.launch { appRuleDao.upsert(AppRule(packageName, AppMode.ALWAYS)) }
+        viewModelScope.launch { journal.alwaysKeep(packageName) }
+    }
+
+    fun restore(id: Long) {
+        viewModelScope.launch { journal.restore(id) }
+    }
+
+    fun markNoise(id: Long) {
+        viewModelScope.launch { journal.markNoise(id) }
     }
 }
 
@@ -115,6 +118,8 @@ fun JournalRoute(viewModel: JournalViewModel = hiltViewModel()) {
         onQuery = viewModel::setQuery,
         onAppFilter = viewModel::setAppFilter,
         onAlwaysKeep = viewModel::alwaysKeep,
+        onRestore = viewModel::restore,
+        onNoise = viewModel::markNoise,
     )
 }
 
@@ -125,6 +130,8 @@ fun JournalScreen(
     onQuery: (String) -> Unit,
     onAppFilter: (String?) -> Unit,
     onAlwaysKeep: (String) -> Unit,
+    onRestore: (Long) -> Unit = {},
+    onNoise: (Long) -> Unit = {},
 ) {
     ScreenScaffold(stringResource(R.string.title_journal)) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -147,7 +154,7 @@ fun JournalScreen(
                         item(key = "h-${group.date}") {
                             Text(dayTitle(group.date, today), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                         }
-                        items(group.entries, key = { it.id }) { entry -> JournalRow(entry, onAlwaysKeep) }
+                        items(group.entries, key = { it.id }) { entry -> JournalRow(entry, onAlwaysKeep, onRestore, onNoise) }
                     }
                 }
             }
@@ -185,7 +192,12 @@ private fun dayTitle(date: LocalDate, today: LocalDate): String = when (date) {
 }
 
 @Composable
-private fun JournalRow(entry: JournalEntry, onAlwaysKeep: (String) -> Unit) {
+private fun JournalRow(
+    entry: JournalEntry,
+    onAlwaysKeep: (String) -> Unit,
+    onRestore: (Long) -> Unit,
+    onNoise: (Long) -> Unit,
+) {
     val time = remember(entry.postedAt) {
         val t = Instant.ofEpochMilli(entry.postedAt).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
         formatMinute(t.hour * 60 + t.minute)
@@ -207,9 +219,8 @@ private fun JournalRow(entry: JournalEntry, onAlwaysKeep: (String) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // "Повернути" and "Це шум" need Backend (notify channel + manualLabel writes): disabled until then.
-                OutlinedButton(onClick = {}, enabled = false) { Text(stringResource(R.string.action_restore)) }
-                OutlinedButton(onClick = {}, enabled = false) { Text(stringResource(R.string.action_is_noise)) }
+                OutlinedButton(onClick = { onRestore(entry.id) }) { Text(stringResource(R.string.action_restore)) }
+                OutlinedButton(onClick = { onNoise(entry.id) }) { Text(stringResource(R.string.action_is_noise)) }
             }
             TextButton(onClick = { onAlwaysKeep(entry.packageName) }) { Text(stringResource(R.string.action_always_keep)) }
         }

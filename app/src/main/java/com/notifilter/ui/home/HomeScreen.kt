@@ -28,7 +28,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.notifilter.R
-import com.notifilter.data.JournalDao
+import com.notifilter.data.repo.JournalSource
+import kotlinx.coroutines.launch
 import com.notifilter.data.JournalEntry
 import com.notifilter.classify.Action
 import com.notifilter.ui.common.ScreenScaffold
@@ -57,11 +58,19 @@ data class HomeUiState(
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    journalDao: JournalDao,
+    private val journal: JournalSource,
     progress: DatasetProgressSource,
     private val clock: Clock,
 ) : ViewModel() {
-    val state: StateFlow<HomeUiState> = combine(journalDao.observeAll(), progress.observe()) { entries, prog ->
+    fun restore(id: Long) {
+        viewModelScope.launch { journal.restore(id) }
+    }
+
+    fun markImportant(id: Long) {
+        viewModelScope.launch { journal.markImportant(id) }
+    }
+
+    val state: StateFlow<HomeUiState> = combine(journal.observe(), progress.observe()) { entries, prog ->
         val dayStart = Instant.now(clock).atZone(clock.zone).toLocalDate().atStartOfDay(clock.zone).toInstant().toEpochMilli()
         val today = entries.filter { it.postedAt >= dayStart }
         HomeUiState(
@@ -87,6 +96,8 @@ fun HomeRoute(onOpenDataset: () -> Unit, viewModel: HomeViewModel = hiltViewMode
         listenerAccess = access.listenerAccess,
         onFixAccess = { context.startSafely(listenerSettingsIntent()) },
         onLabel = onOpenDataset,
+        onRestore = viewModel::restore,
+        onWasImportant = viewModel::markImportant,
     )
 }
 
@@ -96,6 +107,8 @@ fun HomeScreen(
     listenerAccess: Boolean,
     onFixAccess: () -> Unit,
     onLabel: () -> Unit,
+    onRestore: (Long) -> Unit = {},
+    onWasImportant: (Long) -> Unit = {},
 ) {
     ScreenScaffold(stringResource(R.string.title_home)) { padding ->
         Column(
@@ -137,7 +150,7 @@ fun HomeScreen(
                 if (state.recentRemoved.isEmpty()) {
                     Text(stringResource(R.string.home_recent_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                state.recentRemoved.forEach { RecentRow(it) }
+                state.recentRemoved.forEach { RecentRow(it, onRestore, onWasImportant) }
             }
         }
     }
@@ -178,15 +191,14 @@ private fun TrainingCard(progress: DatasetProgressUi, onLabel: () -> Unit) {
 }
 
 @Composable
-private fun RecentRow(entry: JournalEntry) {
+private fun RecentRow(entry: JournalEntry, onRestore: (Long) -> Unit, onWasImportant: (Long) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(entry.appLabel, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Text(entry.title, style = MaterialTheme.typography.bodyLarge)
         Text(entry.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        // Restore and "this was important" need Backend (notify + dataset labels): disabled until then.
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = {}, enabled = false) { Text(stringResource(R.string.action_restore)) }
-            OutlinedButton(onClick = {}, enabled = false) { Text(stringResource(R.string.action_was_important)) }
+            OutlinedButton(onClick = { onRestore(entry.id) }) { Text(stringResource(R.string.action_restore)) }
+            OutlinedButton(onClick = { onWasImportant(entry.id) }) { Text(stringResource(R.string.action_was_important)) }
         }
     }
 }

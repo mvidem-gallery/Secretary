@@ -2,6 +2,7 @@ package com.notifilter.ui.state
 
 import android.content.Context
 import androidx.core.content.edit
+import com.notifilter.dataset.RoomDatasetProgressSource
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -11,7 +12,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flowOf
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -66,13 +66,8 @@ fun interface DatasetProgressSource {
     fun observe(): Flow<DatasetProgressUi>
 }
 
-/** Stand-in until the dataset repository exists: always 0 / 350. */
-class StubDatasetProgressSource @Inject constructor() : DatasetProgressSource {
-    override fun observe(): Flow<DatasetProgressUi> = flowOf(DatasetProgressUi(uniqueCount = 0))
-}
-
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class UiBindingsModule {
-    @Binds abstract fun datasetProgress(impl: StubDatasetProgressSource): DatasetProgressSource
+    @Binds abstract fun datasetProgress(impl: RoomDatasetProgressSource): DatasetProgressSource
 }

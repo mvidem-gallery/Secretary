@@ -34,6 +34,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.notifilter.data.repo.ProfileApplier
+import kotlinx.coroutines.launch
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.notifilter.R
 import com.notifilter.ui.common.SystemAccessState
@@ -47,8 +50,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class OnboardingViewModel @Inject constructor(private val prefs: UiPrefs) : ViewModel() {
-    fun finish(profile: FilterProfile) = prefs.completeOnboarding(profile)
+class OnboardingViewModel @Inject constructor(
+    private val prefs: UiPrefs,
+    private val applier: ProfileApplier,
+) : ViewModel() {
+    /** Applies the profile's starting modes first, then marks onboarding done (which switches the screen). */
+    fun finish(profile: FilterProfile) {
+        viewModelScope.launch {
+            runCatching { applier.apply(profile) }
+            prefs.completeOnboarding(profile)
+        }
+    }
 }
 
 const val ONBOARDING_STEPS = 4

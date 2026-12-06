@@ -2,7 +2,7 @@ package com.notifilter.ui
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -66,8 +66,8 @@ class HomeScreenTest {
     fun recentRemovedShowsDisabledActions() {
         show(HomeUiState(recentRemoved = listOf(entry)))
         compose.onNodeWithText("Знижки до 50%").assertIsDisplayed()
-        compose.onNodeWithText("Повернути").assertIsNotEnabled()
-        compose.onNodeWithText("Це було важливо").assertIsNotEnabled()
+        compose.onNodeWithText("Повернути").assertIsEnabled()
+        compose.onNodeWithText("Це було важливо").assertIsEnabled()
     }
 
     @Test

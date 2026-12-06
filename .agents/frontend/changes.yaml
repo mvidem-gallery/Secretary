@@ -15,3 +15,10 @@ changes:
     prompt: "0001"
     summary: Add the Compose screens (onboarding, home, journal, rules, settings, dataset placeholder), navigation wiring, strings and Compose tests; declare READ_CONTACTS and battery-optimisation permissions
     why_safe: UI-only files plus manifest permissions; assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device.
+  - id: fe-0003
+    class: big
+    branch: feat/screen-data-wiring
+    status: active
+    prompt: "0001"
+    summary: Wire the screens to Backend sources (JournalSource, RulesSource, ProfileApplier, RoomDatasetProgressSource); enable restore, important, noise, always-keep and rule editing; add ic_stat_notifilter
+    why_safe: ui/** and UI resources only; the stub is removed and the Hilt binding points at Backend's implementation. assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device.

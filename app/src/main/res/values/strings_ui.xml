@@ -86,6 +86,11 @@
     <string name="rules_contacts_empty">Важливих контактів немає.</string>
     <string name="rules_contacts_permission">Потрібен дозвіл на контакти.</string>
     <string name="rules_quiet">Тихі години</string>
+    <string name="rules_add_contact">Додати контакт</string>
+    <string name="rules_add">Додати</string>
+    <string name="rules_reset_keywords">Скинути слова</string>
+    <string name="rules_quiet_start">Початок</string>
+    <string name="rules_quiet_end">Кінець</string>
     <string name="rules_quiet_range">З %1$s до %2$s</string>
 
     <!-- settings -->
