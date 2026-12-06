@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Notifilter server API
   version: 1.0.0
-  description: Shared contract, spec section 10.3. Every request carries `Authorization: Bearer <token>`.
+  description: "Shared contract, spec section 10.3. Every request carries the header `Authorization: Bearer <token>`."
 servers:
   - url: /v1
 security:
