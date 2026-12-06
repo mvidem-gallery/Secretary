@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- common -->
+    <string name="action_back">Назад</string>
+    <string name="action_next">Далі</string>
+    <string name="action_finish">Завершити</string>
+    <string name="action_restore">Повернути</string>
+    <string name="action_was_important">Це було важливо</string>
+    <string name="action_is_noise">Це шум</string>
+    <string name="action_always_keep">Завжди лишати цей застосунок</string>
+    <string name="action_label">Розмітити</string>
+    <string name="unavailable_hint">Поки недоступно</string>
+    <string name="status_granted">Надано</string>
+    <string name="status_not_granted">Не надано</string>
+    <string name="model_not_trained">Модель ще не навчена</string>
+    <string name="server_not_connected">Сервер не підключено</string>
+    <string name="nav_home">Головна</string>
+    <string name="nav_journal">Журнал</string>
+    <string name="nav_rules">Правила</string>
+    <string name="nav_settings">Налаштування</string>
+
+    <!-- onboarding -->
+    <string name="onb_step_counter">Крок %1$d з %2$d</string>
+    <string name="onb_1_title">Менше шуму, жодних втрат</string>
+    <string name="onb_1_body">NotiFilter прибирає рекламу й порожні сповіщення, а повідомлення, дзвінки, коди, банк і доставку лишає. Якщо є сумнів, сповіщення лишається.</string>
+    <string name="onb_2_title">Доступ до сповіщень</string>
+    <string name="onb_2_body">Щоб читати й прибирати сповіщення, застосунку потрібен доступ до сповіщень. Увімкніть NotiFilter у списку, а потім поверніться сюди.</string>
+    <string name="onb_2_open">Відкрити налаштування доступу</string>
+    <string name="onb_2_ok">Доступ надано</string>
+    <string name="onb_2_missing">Доступ ще не надано. Без нього застосунок не працює.</string>
+    <string name="onb_3_title">Дозволи</string>
+    <string name="onb_3_notifications">Сповіщення застосунку</string>
+    <string name="onb_3_notifications_why">Для нагадувань, підсумку дня й повернутих сповіщень.</string>
+    <string name="onb_3_contacts">Контакти (необов\'язково)</string>
+    <string name="onb_3_contacts_why">Щоб сповіщення від ваших контактів ніколи не прибиралися.</string>
+    <string name="onb_3_battery">Без оптимізації батареї</string>
+    <string name="onb_3_battery_why">Інакше система може зупинити фільтр у фоні.</string>
+    <string name="onb_3_allow">Дозволити</string>
+    <string name="onb_4_title">Оберіть профіль</string>
+    <string name="profile_minimal">Мінімум шуму</string>
+    <string name="profile_minimal_desc">Прибирає найбільше. Лишає тільки важливе.</string>
+    <string name="profile_balanced">Збалансований</string>
+    <string name="profile_balanced_desc">Рекомендовано. Прибирає очевидну рекламу.</string>
+    <string name="profile_messengers">Лише месенджери</string>
+    <string name="profile_messengers_desc">Лишає месенджери, дзвінки й коди, решту прибирає.</string>
+
+    <!-- home -->
+    <string name="home_filter_enabled">Фільтр увімкнено</string>
+    <string name="home_access_lost">Доступ до сповіщень втрачено. Фільтр не працює.</string>
+    <string name="home_access_fix">Відновити</string>
+    <string name="home_today">Сьогодні</string>
+    <string name="home_kept">Лишено</string>
+    <string name="home_removed">Прибрано</string>
+    <string name="home_snoozed">Відкладено</string>
+    <string name="home_training_title">Навчання фільтра</string>
+    <string name="home_training_progress">%1$d / %2$d сповіщень зібрано</string>
+    <string name="home_training_after">Модель: не навчена · сервер не підключено</string>
+    <string name="home_mode_title">Режим фільтрації</string>
+    <string name="home_mode_rules">Правила</string>
+    <string name="home_mode_rules_ai">Правила + ШІ</string>
+    <string name="home_mode_ai_hint">Стане доступно, коли модель буде навчена й сервер підключено.</string>
+    <string name="home_recent_title">Останні прибрані</string>
+    <string name="home_recent_empty">Поки нічого не прибрано.</string>
+
+    <!-- journal -->
+    <string name="journal_search">Пошук</string>
+    <string name="journal_all_apps">Усі застосунки</string>
+    <string name="journal_empty">Журнал порожній.</string>
+    <string name="journal_nothing_found">Нічого не знайдено.</string>
+    <string name="journal_today">Сьогодні</string>
+    <string name="journal_yesterday">Вчора</string>
+    <string name="journal_reason">Причина: %1$s</string>
+    <string name="journal_snoozed_mark">Відкладено</string>
+
+    <!-- rules -->
+    <string name="rules_apps">Застосунки</string>
+    <string name="rules_apps_empty">Застосунки з\'являться, щойно надішлють сповіщення.</string>
+    <string name="mode_always">Завжди</string>
+    <string name="mode_auto">Авто</string>
+    <string name="mode_remove">Прибирати</string>
+    <string name="rules_keywords">Ключові слова</string>
+    <string name="rules_green">Лишати</string>
+    <string name="rules_red">Прибирати</string>
+    <string name="rules_add_keyword">Додати слово</string>
+    <string name="rules_contacts">Важливі контакти</string>
+    <string name="rules_contacts_empty">Важливих контактів немає.</string>
+    <string name="rules_contacts_permission">Потрібен дозвіл на контакти.</string>
+    <string name="rules_quiet">Тихі години</string>
+    <string name="rules_quiet_range">З %1$s до %2$s</string>
+
+    <!-- settings -->
+    <string name="set_filtering">Фільтрація</string>
+    <string name="set_unimportant_action">Дія з неважливими</string>
+    <string name="set_action_remove">Прибрати</string>
+    <string name="set_action_remove_silent">Прибрати беззвучно</string>
+    <string name="set_action_snooze">Відкласти на %1$d хв</string>
+    <string name="set_doubtful">Сумнівні сповіщення</string>
+    <string name="set_doubtful_value">Завжди лишати</string>
+    <string name="set_summary">Підсумок дня</string>
+    <string name="set_retention">Зберігати журнал</string>
+    <string name="set_retention_days">%1$d дн.</string>
+    <string name="set_sensitive">Чутливі застосунки</string>
+    <string name="set_sensitive_desc">Не відправляти на сервер: SMS, телефон, банки й застосунки в режимі «Завжди».</string>
+    <string name="set_server">Сервер (ШІ)</string>
+    <string name="set_server_url">URL сервера</string>
+    <string name="set_server_token">Токен</string>
+    <string name="set_server_test">Перевірити з\'єднання</string>
+    <string name="set_server_use_model">Використовувати модель</string>
+    <string name="set_server_use_model_desc">Стане доступно після перевірки з\'єднання, коли модель навчена.</string>
+    <string name="set_server_threshold">Поріг прибирання: %1$s</string>
+    <string name="set_server_send_labels">Відправляти розмітку на сервер</string>
+    <string name="set_system">Система</string>
+    <string name="set_listener">Доступ до сповіщень</string>
+    <string name="set_battery">Оптимізація батареї вимкнена</string>
+    <string name="set_version">Версія застосунку</string>
+    <string name="set_dataset">Датасет</string>
+    <string name="set_oem_hint">На %1$s увімкніть автозапуск і зніміть обмеження батареї для NotiFilter, інакше система може зупиняти фільтр.</string>
+    <string name="set_open_settings">Відкрити</string>
+
+    <!-- dataset placeholder -->
+    <string name="dataset_placeholder">Розмітка й експорт датасету з\'являться в наступному оновленні.</string>
+    <string name="dataset_collected">Зібрано: %1$d / %2$d</string>
+</resources>

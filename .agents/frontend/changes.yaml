@@ -8,3 +8,10 @@ changes:
     summary: Add the Compose app shell with manifest, Hilt application, theme and placeholder navigation routes
     why_safe: New files only; placeholder screens with no state, no API calls and no change to build files.
     note: "Architect ruling was to land with --skip-tests (MissingClass for Backend's listener service; Backend's land runs the full gate on both). merge.py auto-promoted the change to big (11 files over the limit), so it needs review first."
+  - id: fe-0002
+    class: big
+    branch: feat/app-screens
+    status: active
+    prompt: "0001"
+    summary: Add the Compose screens (onboarding, home, journal, rules, settings, dataset placeholder), navigation wiring, strings and Compose tests; declare READ_CONTACTS and battery-optimisation permissions
+    why_safe: UI-only files plus manifest permissions; assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device.
