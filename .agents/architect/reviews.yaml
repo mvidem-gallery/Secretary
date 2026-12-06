@@ -16,3 +16,8 @@ reviews:
     commit_sha: 9cdcbfbbcd6a9227d315ff686053ab907316eb02
     patch_id: 57800ad94309315f35e41fd15ee1599ff3974be7
     notes: Rules 1-10 in spec 5.2 order, any failure keeps, journal-before-act deviation accepted; unit tests must pass before landing (JDK blocker); no secrets.
+  fe-0001:
+    verdict: reviewed-ok
+    commit_sha: 66d974e562c1b54551f66dd64177a5ae975acec3
+    patch_id: c5d9e0d4dd7cf65cc6039bd327baadc2d87e6602
+    notes: Manifest per brief (listener service protected by BIND permission, allowBackup=false), Hilt app, nav host with six placeholders; lint MissingClass resolved by be-0002 landing next; no secrets.
