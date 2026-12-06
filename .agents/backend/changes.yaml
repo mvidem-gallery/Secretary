@@ -21,3 +21,10 @@ changes:
     prompt: "0001"
     summary: Layered anonymizer (regex, contact names, sensitive-apps list) replacing the pass-through placeholder (plan step 3); 87 unit tests pass
     why_safe: Self-contained module behind the Anonymizer interface; contact layer skipped without READ_CONTACTS
+  - id: be-0004
+    class: big
+    branch: feat/dataset-collection
+    status: active
+    prompt: "0001"
+    summary: Dataset table (Room v1 to v2 migration), dedup, weak labels from onNotificationRemoved, app_stats updates, journal/rules/profile sources (plan step 4); 128 unit tests pass
+    why_safe: null

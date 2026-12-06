@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.notifilter.classify.NotificationInput
+import com.notifilter.dataset.RemovalHandler
 import com.notifilter.pipeline.FilterPipeline
 import com.notifilter.pipeline.NotificationActuator
 import dagger.hilt.android.AndroidEntryPoint
@@ -21,6 +22,7 @@ import javax.inject.Inject
 class NotiFilterListenerService : NotificationListenerService() {
 
     @Inject lateinit var pipeline: FilterPipeline
+    @Inject lateinit var removalHandler: RemovalHandler
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -36,6 +38,11 @@ class NotiFilterListenerService : NotificationListenerService() {
             return // cannot read it: leave the notification alone
         }
         scope.launch { pipeline.process(input, actuator) }
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap?, reason: Int) {
+        val key = sbn.key
+        scope.launch { removalHandler.onRemoved(key, reason) }
     }
 
     override fun onListenerDisconnected() {

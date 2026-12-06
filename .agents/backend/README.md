@@ -3,20 +3,26 @@
 Writer: backend only.
 
 ## Module map
-- `service/NotiFilterListenerService`: thin; extracts the notification, calls `FilterPipeline`, rebinds on disconnect.
-- `pipeline/FilterPipeline`: pre-filter, anonymize, classify, journal, act. Takes a `NotificationActuator` so tests need no Android.
+- `service/NotiFilterListenerService`: thin; extracts the notification, calls `FilterPipeline`, forwards `onNotificationRemoved` to `RemovalHandler`, rebinds on disconnect.
+- `pipeline/FilterPipeline`: pre-filter, anonymize, classify, dataset, journal, act. Takes a `NotificationActuator` so tests need no Android.
 - `classify/`: `RuleClassifier` (spec 5.2 order), `HeuristicScorer` (5.3), `KeywordMatcher`, `CompositeClassifier`
-  (rules only until step 7), `RuleSettingsSource` (default impl: keywords from `res/raw/default_keywords.json` + `app_rules`).
-- `data/`: Room DB v1 with `journal`, `app_rules`, `app_stats`. Dataset table arrives in step 4 (needs a migration to v2).
+  (rules only until step 7), `RuleSettingsSource` (implemented by `RulesRepository`).
+- `data/`: Room DB v2 (`journal`, `app_rules`, `app_stats`, `dataset`); `Migrations.kt` has MIGRATION_1_2.
+- `data/repo/`: `RulesRepository` (DataStore + `app_rules`; also the classifier's `RuleSettingsSource`), `JournalRepository` (`JournalSource`), `RulesProfileApplier` (onboarding profiles; package lists in `res/raw/profile_apps.json`).
+- `dataset/`: `DatasetRepository` (sha256 dedup, rule weak labels, sensitive flag), `RemovalHandler` (onNotificationRemoved: reason, shown seconds, behaviour labels, app_stats), `LabelResolver` (manual > rule > behavior; weights 1.0 / 0.6 / 0.4), `RoomDatasetProgressSource`.
+- `notify/RestoredNotifier`: re-posts a removed notification in the `restored` channel.
 - `anonymize/`: `Anonymizer` interface; `LayeredAnonymizer` (regex layer, contact names via `ContactNameSource`, sensitive-app list from `res/raw/sensitive_apps.json`). Contact layer is skipped when READ_CONTACTS is not granted.
-- `di/DataModule.kt`: Hilt modules (database, DAOs, clock, classifier, bindings).
+- `di/DataModule.kt`: Hilt modules (database, DataStore, DAOs, clock, classifier, bindings).
 
 ## Decisions
 - `Decision` gained `snoozeMs` (quiet hours need a duration); `NotificationInput` gained ongoing/foreground/group-summary flags so the pre-filter is pure.
-- The journal row is written before the notification is cancelled, so a DB failure can never lose a notification.
+- Pipeline order: classify, load settings, app_stats "shown", dataset record, journal (with `datasetId`), act. Journal is written before cancel; dataset and stats failures never change the decision.
 - `app_stats.windowCount` is a tumbling 24 h window, not a rolling one.
-- Settings other than app modes (quiet hours, remove action, important contacts) have defaults only; step 5 supplies a DataStore-backed `RuleSettingsSource`.
+- Behaviour labels never replace a rule label; a later behaviour label replaces an earlier one. Click = label 1; swipe under 10 s = label 0; any single swipe also counts in `app_stats.swiped`. Own removals, timeouts and "clear all" store only the reason.
+- The dedup hash puts a NUL between package, title and text (the spec shows plain concatenation).
+- Dataset rows carry local-only `notificationKey` and `lastPostedAt` to match `onNotificationRemoved` to a record; they are not exported.
+- `DatasetProgressSource` is not bound: `UiBindingsModule` still binds the stub. See `requests/0001-ui-bindings.md`.
 
 ## Notes for the next run
-- Build and tests now run (assembleDebug, testDebugUnitTest, lint pass).
-- Step 4 must update `app_stats` clicked/swiped/restored from `onNotificationRemoved` (not wired yet).
+- Step 6 (labeling, "350" notification, export) builds on `DatasetDao`, `LabelResolver` and `DatasetRepository.setManualLabel`. `weakLabel == null` marks unsure or snoozed records for batch ordering.
+- Frontend must swap the dataset-progress stub binding (request 0001).

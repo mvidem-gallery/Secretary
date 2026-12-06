@@ -23,6 +23,8 @@ data class JournalEntry(
     val source: DecisionSource,
     val pImportant: Float?,
     val createdAt: Long,
+    /** [DatasetRecord.id] of the same notification, so journal actions can label it. Null for rows from before v2. */
+    val datasetId: String? = null,
 )
 
 enum class AppMode { ALWAYS, AUTO, REMOVE }

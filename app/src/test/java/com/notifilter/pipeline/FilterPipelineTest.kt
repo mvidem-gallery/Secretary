@@ -12,6 +12,10 @@ import com.notifilter.data.AppStats
 import com.notifilter.data.AppStatsDao
 import com.notifilter.data.JournalDao
 import com.notifilter.data.JournalEntry
+import com.notifilter.data.AppMode
+import com.notifilter.anonymize.SensitiveApps
+import com.notifilter.dataset.DatasetRepository
+import com.notifilter.dataset.FakeDatasetDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -44,6 +48,9 @@ class FilterPipelineTest {
         override suspend fun bumpShown(packageName: String, label: String, now: Long) {
             posted += packageName
         }
+        override suspend fun bumpClicked(packageName: String) = Unit
+        override suspend fun bumpSwiped(packageName: String) = Unit
+        override suspend fun bumpRestored(packageName: String) = Unit
     }
 
     private class FakeActuator : NotificationActuator {
@@ -52,6 +59,7 @@ class FilterPipelineTest {
         override fun snooze(key: String, durationMs: Long) { calls += "snooze:$key:$durationMs" }
     }
 
+    private val dataset = FakeDatasetDao()
     private val journal = FakeJournal()
     private val stats = FakeStats()
     private val actuator = FakeActuator()
@@ -68,7 +76,8 @@ class FilterPipelineTest {
     }
 
     private fun pipeline() = FilterPipeline(
-        PassThroughAnonymizer(), classifier, { settings }, journal, stats, clock, "com.notifilter",
+        PassThroughAnonymizer(), classifier, { settings }, journal, stats,
+        DatasetRepository(dataset, SensitiveApps(setOf("com.bank"))), clock, "com.notifilter",
     )
 
     private fun input(
@@ -136,5 +145,43 @@ class FilterPipelineTest {
         decision = Decision(Action.REMOVE, null, "r", DecisionSource.RULE, true)
         assertEquals(PipelineOutcome.KEPT, pipeline().process(input(), actuator))
         assertTrue(actuator.calls.isEmpty())
+    }
+
+    @Test fun `every notification that passes the pre-filter goes into the dataset`() = runTest {
+        val p = pipeline()
+        p.process(input(), actuator) // KEEP
+        decision = Decision(Action.REMOVE, null, "r", DecisionSource.RULE, true)
+        p.process(NotificationInput("key2", "com.shop", "Shop", "Other", "Text", null, null, 6L, false), actuator)
+        p.process(input(ongoing = true), actuator) // skipped by the pre-filter
+        assertEquals(2, dataset.rows.size)
+        assertEquals(listOf("KEEP", "REMOVE"), dataset.rows.map { it.ruleDecision })
+    }
+
+    @Test fun `same text again only raises duplicates and the journal links to the record`() = runTest {
+        decision = Decision(Action.REMOVE, null, "r", DecisionSource.RULE, true)
+        val p = pipeline()
+        p.process(input(), actuator)
+        p.process(input(), actuator)
+        assertEquals(1, dataset.rows.size)
+        assertEquals(2, dataset.rows.single().duplicates)
+        assertEquals(dataset.rows.single().id, journal.rows[0].datasetId)
+        assertEquals(dataset.rows.single().id, journal.rows[1].datasetId)
+    }
+
+    @Test fun `apps in Always mode are stored as sensitive, as are listed bank apps`() = runTest {
+        settings = settings.copy(appModes = mapOf("com.shop" to AppMode.ALWAYS))
+        val p = pipeline()
+        p.process(input(), actuator)
+        p.process(input(pkg = "com.bank"), actuator)
+        p.process(input(pkg = "com.other"), actuator)
+        assertEquals(listOf(true, true, false), dataset.rows.map { it.sensitive })
+    }
+
+    @Test fun `dataset failure never changes the decision`() = runTest {
+        dataset.failInsert = true
+        decision = Decision(Action.REMOVE, null, "r", DecisionSource.RULE, true)
+        assertEquals(PipelineOutcome.REMOVED, pipeline().process(input(), actuator))
+        assertEquals(listOf("cancel:key1"), actuator.calls)
+        assertEquals(null, journal.rows.single().datasetId)
     }
 }

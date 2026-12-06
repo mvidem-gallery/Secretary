@@ -1,6 +1,10 @@
 package com.notifilter.di
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.notifilter.R
 import com.notifilter.anonymize.Anonymizer
@@ -10,15 +14,26 @@ import com.notifilter.anonymize.LayeredAnonymizer
 import com.notifilter.anonymize.SensitiveApps
 import com.notifilter.classify.Classifier
 import com.notifilter.classify.CompositeClassifier
-import com.notifilter.classify.DefaultRuleSettingsSource
 import com.notifilter.classify.KeywordLists
 import com.notifilter.classify.KeywordsProvider
 import com.notifilter.classify.RuleClassifier
 import com.notifilter.classify.RuleSettingsSource
 import com.notifilter.data.AppRuleDao
 import com.notifilter.data.AppStatsDao
+import com.notifilter.data.DatasetDao
 import com.notifilter.data.JournalDao
+import com.notifilter.data.MIGRATION_1_2
 import com.notifilter.data.NotiFilterDatabase
+import com.notifilter.data.repo.JournalRepository
+import com.notifilter.data.repo.JournalSource
+import com.notifilter.data.repo.ProfileApplier
+import com.notifilter.data.repo.ProfileApps
+import com.notifilter.data.repo.ProfileAppsProvider
+import com.notifilter.data.repo.RulesProfileApplier
+import com.notifilter.data.repo.RulesRepository
+import com.notifilter.data.repo.RulesSource
+import com.notifilter.notify.AndroidRestoredNotifier
+import com.notifilter.notify.RestoredNotifier
 import com.notifilter.pipeline.OwnPackage
 import dagger.Binds
 import dagger.Module
@@ -34,8 +49,15 @@ import javax.inject.Singleton
 object DataModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): NotiFilterDatabase =
-        Room.databaseBuilder(context, NotiFilterDatabase::class.java, NotiFilterDatabase.NAME).build()
+        Room.databaseBuilder(context, NotiFilterDatabase::class.java, NotiFilterDatabase.NAME)
+            .addMigrations(MIGRATION_1_2)
+            .build()
 
+    @Provides @Singleton
+    fun settingsStore(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") }
+
+    @Provides fun datasetDao(db: NotiFilterDatabase): DatasetDao = db.datasetDao()
     @Provides fun journalDao(db: NotiFilterDatabase): JournalDao = db.journalDao()
     @Provides fun appRuleDao(db: NotiFilterDatabase): AppRuleDao = db.appRuleDao()
     @Provides fun appStatsDao(db: NotiFilterDatabase): AppStatsDao = db.appStatsDao()
@@ -65,6 +87,14 @@ object PipelineModule {
         context.resources.openRawResource(R.raw.sensitive_apps).bufferedReader().use { it.readText() },
     )
 
+    @Provides @Singleton
+    fun profileApps(@ApplicationContext context: Context): ProfileAppsProvider {
+        val parsed by lazy {
+            ProfileApps.parse(context.resources.openRawResource(R.raw.profile_apps).bufferedReader().use { it.readText() })
+        }
+        return ProfileAppsProvider { parsed }
+    }
+
     /** Rules only for now; RemoteClassifier is wired in step 7. */
     @Provides @Singleton
     fun classifier(rules: RuleClassifier): Classifier = CompositeClassifier(rules)
@@ -75,5 +105,9 @@ object PipelineModule {
 abstract class BindingsModule {
     @Binds abstract fun anonymizer(impl: LayeredAnonymizer): Anonymizer
     @Binds abstract fun contactNames(impl: AndroidContactNameSource): ContactNameSource
-    @Binds abstract fun ruleSettings(impl: DefaultRuleSettingsSource): RuleSettingsSource
+    @Binds abstract fun ruleSettings(impl: RulesRepository): RuleSettingsSource
+    @Binds abstract fun rulesSource(impl: RulesRepository): RulesSource
+    @Binds abstract fun journalSource(impl: JournalRepository): JournalSource
+    @Binds abstract fun profileApplier(impl: RulesProfileApplier): ProfileApplier
+    @Binds abstract fun restoredNotifier(impl: AndroidRestoredNotifier): RestoredNotifier
 }

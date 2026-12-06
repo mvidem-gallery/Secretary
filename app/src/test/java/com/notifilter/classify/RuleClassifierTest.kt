@@ -24,6 +24,9 @@ class RuleClassifierTest {
         override fun observeAll(): Flow<List<AppStats>> = emptyFlow()
         override suspend fun insertIfAbsent(stats: AppStats) = Unit
         override suspend fun bumpShown(packageName: String, label: String, now: Long) = Unit
+        override suspend fun bumpClicked(packageName: String) = Unit
+        override suspend fun bumpSwiped(packageName: String) = Unit
+        override suspend fun bumpRestored(packageName: String) = Unit
     }
 
     private val keywords = KeywordLists.parse(

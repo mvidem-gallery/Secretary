@@ -5,7 +5,9 @@ import com.notifilter.classify.Action
 import com.notifilter.classify.Classifier
 import com.notifilter.classify.NotificationInput
 import com.notifilter.classify.RuleSettingsSource
+import com.notifilter.data.AppMode
 import com.notifilter.data.AppStatsDao
+import com.notifilter.dataset.DatasetRepository
 import com.notifilter.data.JournalDao
 import com.notifilter.data.JournalEntry
 import com.notifilter.data.recordPosted
@@ -31,7 +33,8 @@ enum class PipelineOutcome { SKIPPED, KEPT, REMOVED, SNOOZED }
  *
  * Deviation from the spec order: the journal row is written BEFORE the notification is cancelled,
  * so a database failure can never leave a removed notification without a journal entry.
- * Dataset persistence and the 350 milestone arrive in later steps.
+ * Every notification that passes the pre-filter also goes into the dataset (deduplicated). The 350 milestone
+ * notification arrives in step 6.
  */
 class FilterPipeline @Inject constructor(
     private val anonymizer: Anonymizer,
@@ -39,23 +42,34 @@ class FilterPipeline @Inject constructor(
     private val settingsSource: RuleSettingsSource,
     private val journalDao: JournalDao,
     private val statsDao: AppStatsDao,
+    private val datasetRepository: DatasetRepository,
     private val clock: Clock,
     @param:OwnPackage private val ownPackage: String,
 ) {
     suspend fun process(input: NotificationInput, actuator: NotificationActuator): PipelineOutcome {
         if (!passesPreFilter(input)) return PipelineOutcome.SKIPPED
         return try {
-            val decision = classifier.classify(input, anonymizer.anonymize(input))
+            val anon = anonymizer.anonymize(input)
+            val decision = classifier.classify(input, anon)
             val outcome = when (decision.action) {
                 Action.KEEP -> PipelineOutcome.KEPT
                 Action.SNOOZE -> PipelineOutcome.SNOOZED
                 Action.REMOVE -> PipelineOutcome.REMOVED
             }
-            // Stats are best effort and must not block the decision.
+            val settings = settingsSource.load()
+            // Stats and the dataset row are best effort and must not block the decision.
             runCatching { statsDao.recordPosted(input.packageName, input.appLabel, clock.millis()) }
+            val alwaysApps = settings.appModes.filterValues { it == AppMode.ALWAYS }.keys
+            val datasetId = try {
+                datasetRepository.record(input, anon, decision, alwaysApps)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
             if (outcome == PipelineOutcome.KEPT) return outcome
 
-            val removeSnoozeMs = settingsSource.load().removeSnoozeMinutes?.let { it * 60_000L }
+            val removeSnoozeMs = settings.removeSnoozeMinutes?.let { it * 60_000L }
             val snoozeMs = when (decision.action) {
                 Action.SNOOZE -> decision.snoozeMs ?: DEFAULT_SNOOZE_MS
                 else -> removeSnoozeMs
@@ -76,6 +90,7 @@ class FilterPipeline @Inject constructor(
                     source = decision.source,
                     pImportant = decision.pImportant,
                     createdAt = clock.millis(),
+                    datasetId = datasetId,
                 ),
             )
             if (snoozeMs != null) {
