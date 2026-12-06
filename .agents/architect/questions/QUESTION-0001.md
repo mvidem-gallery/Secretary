@@ -1,5 +1,5 @@
 # QUESTION-0001: Install the Android SDK
-Status: open
+Status: answered
 From: architect-ops (.agents/ops/questions/draft-android-sdk.md)
 Prompt: 0001
 
@@ -10,3 +10,5 @@ JDK 27 is present and sufficient.
 Under each answer:
 - Installed: architect-ops restores ops_test to assembleDebug and builds once manifest and sources land.
 - Different API level: architect-ops changes compileSdk/targetSdk.
+
+Answer (2026-12-06): installed in the default folder, ANDROID_HOME set at user level. Packages: platforms/android-37.0, build-tools/36.0.0. Build check pending after restart.
