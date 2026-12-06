@@ -1,2 +1,9 @@
 # Writer: frontend only. Register every big and medium change.
-changes: []
+changes:
+  - id: fe-0001
+    class: medium
+    branch: feat/app-shell
+    status: active
+    prompt: "0001"
+    summary: Add the Compose app shell with manifest, Hilt application, theme and placeholder navigation routes
+    why_safe: New files only; placeholder screens with no state, no API calls and no change to build files.
