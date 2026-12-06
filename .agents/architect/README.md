@@ -10,6 +10,8 @@ Writer: Architect only.
 ## Folder structure
 
 ## Shared facts
+- Build JDK: the machine's default JDK 27 breaks AGP 9.1 (`androidJdkImage`/jlink). Dispatch every worker with
+  `JAVA_HOME` = Android Studio's bundled JBR 25 and `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk` (QUESTION-0002).
 
 ## Precedents
 (ownership rulings and other decisions later prompts must follow)
