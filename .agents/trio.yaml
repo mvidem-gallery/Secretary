@@ -3,6 +3,11 @@
 schema_version: 1
 plugin_min_version: 4.7.0
 
+# private: personal use, no extra rules. public: published on public GitHub; Trio refuses commits
+# and merges that add secrets or personal data. Allow a false positive in .agents/security/allowlist.txt.
+security:
+  visibility: public
+
 # main: release branch (only the human merges into it). dev: every Trio change lands here first.
 # remote: none = local-only (D8). Set e.g. origin to enable pushes, PR offers and CI.
 git:
@@ -41,10 +46,41 @@ ownership:
   backend:
     - ".agents/backend/**"
     - ".agents/contracts/**"
+    - "app/src/main/java/com/notifilter/service/**"
+    - "app/src/main/java/com/notifilter/pipeline/**"
+    - "app/src/main/java/com/notifilter/classify/**"
+    - "app/src/main/java/com/notifilter/anonymize/**"
+    - "app/src/main/java/com/notifilter/data/**"
+    - "app/src/main/java/com/notifilter/dataset/**"
+    - "app/src/main/java/com/notifilter/notify/**"
+    - "app/src/main/java/com/notifilter/work/**"
+    - "app/src/main/java/com/notifilter/di/**"
+    - "app/src/main/res/raw/**"
+    - "app/schemas/**"
+    - "app/src/test/**"
   frontend:
     - ".agents/frontend/**"
+    - "app/src/main/java/com/notifilter/ui/**"
+    - "app/src/main/java/com/notifilter/*.kt"
+    - app/src/main/AndroidManifest.xml
+    - "app/src/main/res/**"
+    - "app/src/androidTest/**"
+    - "app/src/debug/**"
   architect-ops:
     - ".agents/ops/**"
+    - settings.gradle.kts
+    - build.gradle.kts
+    - gradle.properties
+    - "gradle/**"
+    - gradlew
+    - gradlew.bat
+    - app/build.gradle.kts
+    - app/proguard-rules.pro
+    - .gitignore
+    - ".idea/**"
+    - Secretary.iml
+    - "src/**"
+    - ".github/**"
 
 # Product artifacts Trio needs to know about (the contract is the one Trio file products read).
 paths:
@@ -55,9 +91,9 @@ paths:
 
 # What 'tests pass' means per role. Leave null if the role has no tests yet.
 commands:
-  backend_test: null
-  frontend_test: null
-  ops_test: null
+  backend_test: gradlew.bat testDebugUnitTest
+  frontend_test: gradlew.bat assembleDebug lint
+  ops_test: gradlew.bat assembleDebug
   e2e: null
 
 # Review backpressure and auto-promotion thresholds.
@@ -67,8 +103,3 @@ limits:
   big_files: 8
 dispatch:
   timeout_minutes: 60
-
-# private: personal use, no extra rules. public: published on public GitHub; Trio refuses commits and
-# merges that add secrets or personal data. Allow a finding in .agents/security/allowlist.txt.
-security:
-  visibility: public
