@@ -21,3 +21,8 @@ reviews:
     commit_sha: 66d974e562c1b54551f66dd64177a5ae975acec3
     patch_id: c5d9e0d4dd7cf65cc6039bd327baadc2d87e6602
     notes: Manifest per brief (listener service protected by BIND permission, allowBackup=false), Hilt app, nav host with six placeholders; lint MissingClass resolved by be-0002 landing next; no secrets.
+  be-0003:
+    verdict: reviewed-ok
+    commit_sha: 0d9ab7eed2e11ed2c3978b5b153091f9afd0bddb
+    patch_id: 932af93d63b50285e02e37ce89ab16e8c6fe0f60
+    notes: Spec 6 layers in order, isSafe sets unsafe, 55 anonymizer tests with invented data; names layer skipped on lookup failure; watch contact lookup cost per notification (<50 ms budget). No secrets.
