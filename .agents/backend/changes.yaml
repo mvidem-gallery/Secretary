@@ -14,3 +14,10 @@ changes:
     prompt: "0001"
     summary: Notification listener service, FilterPipeline, rule classifier, Room journal/app_rules/app_stats schema (plan step 2)
     why_safe: null
+  - id: be-0003
+    class: medium
+    branch: feat/anonymizer
+    status: active
+    prompt: "0001"
+    summary: Layered anonymizer (regex, contact names, sensitive-apps list) replacing the pass-through placeholder (plan step 3); 87 unit tests pass
+    why_safe: Self-contained module behind the Anonymizer interface; contact layer skipped without READ_CONTACTS

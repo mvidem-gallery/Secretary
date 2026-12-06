@@ -8,7 +8,7 @@ Writer: backend only.
 - `classify/`: `RuleClassifier` (spec 5.2 order), `HeuristicScorer` (5.3), `KeywordMatcher`, `CompositeClassifier`
   (rules only until step 7), `RuleSettingsSource` (default impl: keywords from `res/raw/default_keywords.json` + `app_rules`).
 - `data/`: Room DB v1 with `journal`, `app_rules`, `app_stats`. Dataset table arrives in step 4 (needs a migration to v2).
-- `anonymize/`: `Anonymizer` interface with a pass-through placeholder (step 3 replaces it).
+- `anonymize/`: `Anonymizer` interface; `LayeredAnonymizer` (regex layer, contact names via `ContactNameSource`, sensitive-app list from `res/raw/sensitive_apps.json`). Contact layer is skipped when READ_CONTACTS is not granted.
 - `di/DataModule.kt`: Hilt modules (database, DAOs, clock, classifier, bindings).
 
 ## Decisions
@@ -18,5 +18,5 @@ Writer: backend only.
 - Settings other than app modes (quiet hours, remove action, important contacts) have defaults only; step 5 supplies a DataStore-backed `RuleSettingsSource`.
 
 ## Notes for the next run
-- Tests were never run: build blocked by JDK 27 (see `questions/draft-build-jdk-tests-unrun.md`). Run `testDebugUnitTest` first.
+- Build and tests now run (assembleDebug, testDebugUnitTest, lint pass).
 - Step 4 must update `app_stats` clicked/swiped/restored from `onNotificationRemoved` (not wired yet).
