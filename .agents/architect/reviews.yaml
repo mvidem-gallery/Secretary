@@ -1,5 +1,5 @@
 # Writer: Architect only. change_id -> verdict pinned to commit_sha and patch_id.
-approved_contract_sha: null
+approved_contract_sha: e7dbfe89
 reviews:
   be-0001:
     verdict: reviewed-ok
