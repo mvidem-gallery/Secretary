@@ -15,7 +15,7 @@ changes:
     summary: Notification listener service, FilterPipeline, rule classifier, Room journal/app_rules/app_stats schema (plan step 2)
     why_safe: null
   - id: be-0003
-    class: medium
+    class: big
     branch: feat/anonymizer
     status: active
     prompt: "0001"
