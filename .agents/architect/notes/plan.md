@@ -1,6 +1,6 @@
 # Plan: NotiFilter Android prototype
 
-Current step: 1
+Current step: 3 (1-2 landed; 3 and 5 run in parallel)
 Source spec: `01-android-app.md` (local, git-ignored). Contract section 10 is shared with `02-training.md` and `03-server.md`.
 
 ## Stack
