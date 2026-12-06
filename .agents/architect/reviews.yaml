@@ -6,3 +6,8 @@ reviews:
     commit_sha: 5130778a9f9450c30701d2260d8d6da89807885f
     patch_id: 5b6e9b8c170f769f87dd38007922d6fce6ab12f2
     notes: OpenAPI matches spec section 10 exactly; no secrets.
+  ops-0001:
+    verdict: reviewed-ok
+    commit_sha: eed28cdf3b7f74936f7d6777a4fbcb655f01279a
+    patch_id: 3f1fddbcdd6848dbdfa66e8443ef3597660f126b
+    notes: Gradle 9.9.3 wrapper with checksum, AGP 9.1.1, catalog per spec, gitignore covers specs and secrets; no secrets.
