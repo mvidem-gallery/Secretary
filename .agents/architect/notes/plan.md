@@ -1,6 +1,6 @@
 # Plan: NotiFilter Android prototype
 
-Current step: 4 (1, 2, 3, 5 landed; run one worker at a time: memory)
+Current step: 6 (1-5 landed, screens wired to backend sources; run one worker at a time: memory)
 Source spec: `01-android-app.md` (local, git-ignored). Contract section 10 is shared with `02-training.md` and `03-server.md`.
 
 ## Stack
