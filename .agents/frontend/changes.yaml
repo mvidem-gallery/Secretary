@@ -1,9 +1,10 @@
 # Writer: frontend only. Register every big and medium change.
 changes:
   - id: fe-0001
-    class: medium
+    class: big
     branch: feat/app-shell
     status: active
     prompt: "0001"
     summary: Add the Compose app shell with manifest, Hilt application, theme and placeholder navigation routes
     why_safe: New files only; placeholder screens with no state, no API calls and no change to build files.
+    note: "Architect ruling was to land with --skip-tests (MissingClass for Backend's listener service; Backend's land runs the full gate on both). merge.py auto-promoted the change to big (11 files over the limit), so it needs review first."
