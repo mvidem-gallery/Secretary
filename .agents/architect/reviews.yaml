@@ -11,3 +11,8 @@ reviews:
     commit_sha: eed28cdf3b7f74936f7d6777a4fbcb655f01279a
     patch_id: 3f1fddbcdd6848dbdfa66e8443ef3597660f126b
     notes: Gradle 9.9.3 wrapper with checksum, AGP 9.1.1, catalog per spec, gitignore covers specs and secrets; no secrets.
+  be-0002:
+    verdict: reviewed-ok
+    commit_sha: 9cdcbfbbcd6a9227d315ff686053ab907316eb02
+    patch_id: 57800ad94309315f35e41fd15ee1599ff3974be7
+    notes: Rules 1-10 in spec 5.2 order, any failure keeps, journal-before-act deviation accepted; unit tests must pass before landing (JDK blocker); no secrets.
