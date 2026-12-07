@@ -2,7 +2,11 @@ package com.notifilter.ui.state
 
 import android.content.Context
 import androidx.core.content.edit
+import com.notifilter.data.DatasetDao
+import com.notifilter.data.DatasetRecord
+import com.notifilter.dataset.DatasetRepository
 import com.notifilter.dataset.RoomDatasetProgressSource
+import java.time.Clock
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -66,8 +70,34 @@ fun interface DatasetProgressSource {
     fun observe(): Flow<DatasetProgressUi>
 }
 
+/**
+ * What the dataset screen and the record list need beyond Backend's labeling and export sources (spec 8.5).
+ * Listing and relabeling use the existing dataset package; deleting needs Backend (see
+ * .agents/frontend/requests/0002-dataset-delete.md), until then [canDelete] is false and the UI disables it.
+ */
+interface DatasetBrowseSource {
+    suspend fun records(): List<DatasetRecord>
+    suspend fun setLabel(id: String, important: Boolean): Boolean
+    val canDelete: Boolean
+    suspend fun delete(id: String): Boolean
+    suspend fun clear(): Boolean
+}
+
+class DaoDatasetBrowseSource @Inject constructor(
+    private val dao: DatasetDao,
+    private val dataset: DatasetRepository,
+    private val clock: Clock,
+) : DatasetBrowseSource {
+    override suspend fun records(): List<DatasetRecord> = dao.getAll().sortedByDescending { it.postedAt }
+    override suspend fun setLabel(id: String, important: Boolean): Boolean = dataset.setManualLabel(id, important, clock.millis())
+    override val canDelete: Boolean = false
+    override suspend fun delete(id: String): Boolean = false
+    override suspend fun clear(): Boolean = false
+}
+
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class UiBindingsModule {
     @Binds abstract fun datasetProgress(impl: RoomDatasetProgressSource): DatasetProgressSource
+    @Binds abstract fun datasetBrowse(impl: DaoDatasetBrowseSource): DatasetBrowseSource
 }

@@ -27,7 +27,30 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Milestone notification: "Почати розмітку" (spec 7.3). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="notifilter" android:host="labeling" />
+            </intent-filter>
         </activity>
+
+        <!-- "Нагадати завтра" on the milestone notification. -->
+        <receiver
+            android:name="com.notifilter.notify.LabelingActionReceiver"
+            android:exported="false" />
+
+        <!-- Share option of the dataset export (spec 7.5). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <service
             android:name="com.notifilter.service.NotiFilterListenerService"

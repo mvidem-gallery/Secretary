@@ -121,8 +121,4 @@
     <string name="set_dataset">Датасет</string>
     <string name="set_oem_hint">На %1$s увімкніть автозапуск і зніміть обмеження батареї для NotiFilter, інакше система може зупиняти фільтр.</string>
     <string name="set_open_settings">Відкрити</string>
-
-    <!-- dataset placeholder -->
-    <string name="dataset_placeholder">Розмітка й експорт датасету з\'являться в наступному оновленні.</string>
-    <string name="dataset_collected">Зібрано: %1$d / %2$d</string>
 </resources>

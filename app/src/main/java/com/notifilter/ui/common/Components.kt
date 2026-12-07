@@ -86,4 +86,8 @@ fun LabeledValue(label: String, value: String, modifier: Modifier = Modifier) {
     }
 }
 
+fun formatDateTime(epochMillis: Long): String =
+    java.time.format.DateTimeFormatter.ofPattern("dd.MM HH:mm")
+        .format(java.time.Instant.ofEpochMilli(epochMillis).atZone(java.time.ZoneId.systemDefault()))
+
 fun formatMinute(minuteOfDay: Int): String = "%02d:%02d".format(minuteOfDay / 60, minuteOfDay % 60)

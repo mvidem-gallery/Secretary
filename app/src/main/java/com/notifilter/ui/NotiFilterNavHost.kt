@@ -24,10 +24,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.notifilter.R
-import com.notifilter.ui.dataset.DatasetPlaceholderRoute
+import com.notifilter.ui.dataset.DatasetRoute
+import com.notifilter.ui.dataset.ExportRoute
+import com.notifilter.ui.dataset.RecordsRoute
+import com.notifilter.ui.labeling.LabelingRoute
 import com.notifilter.ui.home.HomeRoute
 import com.notifilter.ui.journal.JournalRoute
 import com.notifilter.ui.onboarding.OnboardingRoute
@@ -45,7 +49,13 @@ enum class Route(val path: String, @StringRes val title: Int) {
     Rules("rules", R.string.title_rules),
     Dataset("dataset", R.string.title_dataset),
     Settings("settings", R.string.title_settings),
+    Labeling("labeling", R.string.title_labeling),
+    Records("dataset/records", R.string.title_records),
+    Export("dataset/export", R.string.title_export),
 }
+
+/** Deep link of the milestone notification (spec 7.3). */
+const val LABELING_DEEP_LINK = "notifilter://labeling"
 
 private data class BottomItem(val route: Route, val icon: ImageVector, @StringRes val label: Int)
 
@@ -95,11 +105,30 @@ fun NotiFilterNavHost(viewModel: AppViewModel = hiltViewModel()) {
                     navController.navigate(Route.Home.path) { popUpTo(Route.Onboarding.path) { inclusive = true } }
                 })
             }
-            composable(Route.Home.path) { HomeRoute(onOpenDataset = { navController.navigate(Route.Dataset.path) }) }
+            composable(Route.Home.path) { HomeRoute(onLabel = { navController.navigate(Route.Labeling.path) }) }
             composable(Route.Journal.path) { JournalRoute() }
             composable(Route.Rules.path) { RulesRoute() }
             composable(Route.Settings.path) { SettingsRoute(onOpenDataset = { navController.navigate(Route.Dataset.path) }) }
-            composable(Route.Dataset.path) { DatasetPlaceholderRoute(onBack = { navController.popBackStack() }) }
+            composable(Route.Dataset.path) {
+                DatasetRoute(
+                    onBack = { navController.popBackStack() },
+                    onLabel = { navController.navigate(Route.Labeling.path) },
+                    onBrowse = { navController.navigate(Route.Records.path) },
+                    onExport = { navController.navigate(Route.Export.path) },
+                    onServerSettings = { navController.navigateTopLevel(Route.Settings) },
+                )
+            }
+            composable(Route.Records.path) { RecordsRoute(onBack = { navController.popBackStack() }) }
+            composable(Route.Export.path) { ExportRoute(onBack = { navController.popBackStack() }) }
+            composable(
+                Route.Labeling.path,
+                deepLinks = listOf(navDeepLink { uriPattern = LABELING_DEEP_LINK }),
+            ) {
+                LabelingRoute(
+                    onBack = { navController.popBackStack() },
+                    onExport = { navController.navigate(Route.Export.path) },
+                )
+            }
         }
     }
 }

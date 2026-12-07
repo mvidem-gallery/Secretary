@@ -22,3 +22,10 @@ changes:
     prompt: "0001"
     summary: Wire the screens to Backend sources (JournalSource, RulesSource, ProfileApplier, RoomDatasetProgressSource); enable restore, important, noise, always-keep and rule editing; add ic_stat_notifilter
     why_safe: ui/** and UI resources only; the stub is removed and the Hilt binding points at Backend's implementation. assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device.
+  - id: fe-0004
+    class: big
+    branch: feat/labeling-screens
+    status: merged
+    prompt: "0001"
+    summary: Add labeling, dataset, record list and export screens, the notifilter://labeling deep link and file provider, wire settings (remove action, daily summary, retention) and call NotiFilterInitializer from the application
+    why_safe: New feature area plus manifest entries; assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device. Delete and clear wait for Backend (requests/0002).

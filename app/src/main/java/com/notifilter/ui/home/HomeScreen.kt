@@ -87,7 +87,7 @@ class HomeViewModel @Inject constructor(
 }
 
 @Composable
-fun HomeRoute(onOpenDataset: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
+fun HomeRoute(onLabel: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val access by rememberSystemAccess()
     val context = LocalContext.current
@@ -95,7 +95,7 @@ fun HomeRoute(onOpenDataset: () -> Unit, viewModel: HomeViewModel = hiltViewMode
         state = state,
         listenerAccess = access.listenerAccess,
         onFixAccess = { context.startSafely(listenerSettingsIntent()) },
-        onLabel = onOpenDataset,
+        onLabel = onLabel,
         onRestore = viewModel::restore,
         onWasImportant = viewModel::markImportant,
     )
@@ -177,7 +177,7 @@ private fun Counter(label: String, value: String) {
 @Composable
 private fun TrainingCard(progress: DatasetProgressUi, onLabel: () -> Unit) {
     SectionCard(stringResource(R.string.home_training_title), Modifier.testTag("training_card")) {
-        Text(stringResource(R.string.home_training_progress, progress.uniqueCount, progress.target))
+        Text(stringResource(R.string.home_training_progress, minOf(progress.uniqueCount, progress.target), progress.target))
         LinearProgressIndicator(
             progress = { (progress.uniqueCount.toFloat() / progress.target).coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth(),
