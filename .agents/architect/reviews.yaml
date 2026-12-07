@@ -73,6 +73,6 @@ reviews:
     notes: be-0007 with LF restored (+680/-2, only real lines). Debug tools gated by BuildConfig.DEBUG, access checker, OEM hints, spec-15 tests; assembleRelease compiles. No secrets.
   fe-0006:
     verdict: reviewed-ok
-    commit_sha: dfa7db467f41caad492d0fc838420981d3acf5ab
-    patch_id: 0276d25eb27209a22a116e22ac7ff2887ab4d350
+    commit_sha: 454f6f144f44b32d7df0c6c21e8a2e88fe1197cb
+    patch_id: dfa7db467f41caad492d0fc838420981d3acf5ab
     notes: Debug screen (debug only), access banner on resume, OEM hints, token saved once, journal restore test. Gap left: filter on/off switch and "Лишено" counter need Backend sources (next). No secrets.
