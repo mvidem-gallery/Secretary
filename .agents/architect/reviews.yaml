@@ -81,3 +81,8 @@ reviews:
     commit_sha: 7f3e3048c49d4fd67c3741d959ab65afb9ae4a3d
     patch_id: 179cdc8e5d2cf1d1b3bd67b37b4f19b682cf1698
     notes: filterEnabled (off = classify and record, never act, no journal); daily kept/removed/snoozed counters best effort. No secrets.
+  be-0010:
+    verdict: reviewed-ok
+    commit_sha: dc9e2c36b39d49cc1993d69a05589b0375f0ad4f
+    patch_id: 83c505e294f995cb5babe57bd6b266b117bbe0cf
+    notes: Spec 15 acceptance tests; ProtectedNotifications guard (calls/codes/messengers never removed, per spec), code regex word boundary, unsafe channel ids dropped, server workers need a configured server. No secrets.
