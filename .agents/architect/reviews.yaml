@@ -46,3 +46,8 @@ reviews:
     commit_sha: b264fabe136316e7b1759911cf0a010f4c82e762
     patch_id: 7fe8e94afba99227ce0349ce502c106c6e92b4e2
     notes: Export rows match contract DatasetRow field for field; sensitive/unsafe off by default; doubtful-first queue; once-only milestone; three workers per spec 9. Silent remove stored only (platform limit). No secrets.
+  fe-0004:
+    verdict: reviewed-ok
+    commit_sha: 91758de79ff3a379c7cc60821dee73a8300978f2
+    patch_id: 8f9d8a26089252ef9ed5cdff44f5d30ce2db96de
+    notes: Labeling, dataset, records, export (SAF + share via non-exported FileProvider on cache/exports), deep link, settings wiring. Delete/clear disabled pending Backend (frontend/requests/0002). No secrets.
