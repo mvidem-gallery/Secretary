@@ -86,3 +86,8 @@ reviews:
     commit_sha: dc9e2c36b39d49cc1993d69a05589b0375f0ad4f
     patch_id: 83c505e294f995cb5babe57bd6b266b117bbe0cf
     notes: Spec 15 acceptance tests; ProtectedNotifications guard (calls/codes/messengers never removed, per spec), code regex word boundary, unsafe channel ids dropped, server workers need a configured server. No secrets.
+  ops-0002:
+    verdict: reviewed-ok
+    commit_sha: 9d26d46acbd88f4fd7a28cdc3cfd37a3e323440a
+    patch_id: 520cf35a39ffe5034adeecc651d158e31a2cca04
+    notes: Release minified, debug-signed (no keystore in git); serverEnabled stays off by default. R8 runtime unverified on device. Emoji2 initializer startup font request goes to Frontend.
