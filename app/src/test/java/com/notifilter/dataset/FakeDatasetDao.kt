@@ -62,6 +62,13 @@ class FakeDatasetDao(var failInsert: Boolean = false) : DatasetDao {
     override suspend fun deleteById(id: String): Int = if (rows.removeAll { it.id == id }) 1 else 0
     override suspend fun deleteAll(): Int = rows.size.also { rows.clear() }
 
+    override suspend fun deleteSynthetic(): Int {
+        val n = rows.count { it.id.startsWith("debug-") }
+        rows.removeAll { it.id.startsWith("debug-") }
+        return n
+    }
+    override suspend fun count(): Int = rows.size
+
     override fun observeUniqueCount(): Flow<Int> = flowOf(rows.size)
     override fun observeManualCount(): Flow<Int> = flowOf(rows.count { it.manualLabel != null })
     override fun observeManualCount(label: Int): Flow<Int> = flowOf(rows.count { it.manualLabel == label })

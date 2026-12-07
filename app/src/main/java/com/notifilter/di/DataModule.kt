@@ -56,6 +56,16 @@ import com.notifilter.work.AndroidWorkManagerHolder
 import com.notifilter.work.WorkManagerHolder
 import com.notifilter.notify.RestoredNotifier
 import com.notifilter.pipeline.OwnPackage
+import com.notifilter.BuildConfig
+import com.notifilter.dataset.debug.DebugBuild
+import com.notifilter.dataset.debug.DebugNotificationPoster
+import com.notifilter.dataset.debug.DebugTools
+import com.notifilter.dataset.debug.DebugToolsRepository
+import com.notifilter.notify.AndroidDebugNotificationPoster
+import com.notifilter.service.reliability.AndroidEnabledListenerPackages
+import com.notifilter.service.reliability.BuildDeviceHintSource
+import com.notifilter.service.reliability.DeviceHintSource
+import com.notifilter.service.reliability.EnabledListenerPackages
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -92,6 +102,9 @@ object PipelineModule {
 
     @Provides @OwnPackage
     fun ownPackage(@ApplicationContext context: Context): String = context.packageName
+
+    @Provides @DebugBuild
+    fun debugBuild(): Boolean = BuildConfig.DEBUG
 
     @Provides @Singleton
     fun keywords(@ApplicationContext context: Context): KeywordsProvider {
@@ -152,4 +165,8 @@ abstract class BindingsModule {
     @Binds abstract fun secretCipher(impl: KeystoreSecretCipher): SecretCipher
     @Binds abstract fun serverApiSource(impl: ServerClientFactory): ServerApiSource
     @Binds abstract fun datasetAdmin(impl: DatasetAdminRepository): DatasetAdmin
+    @Binds abstract fun debugTools(impl: DebugToolsRepository): DebugTools
+    @Binds abstract fun debugPoster(impl: AndroidDebugNotificationPoster): DebugNotificationPoster
+    @Binds abstract fun enabledListeners(impl: AndroidEnabledListenerPackages): EnabledListenerPackages
+    @Binds abstract fun deviceHints(impl: BuildDeviceHintSource): DeviceHintSource
 }

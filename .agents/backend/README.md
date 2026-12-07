@@ -36,5 +36,10 @@ Writer: backend only.
 - `dataset/DatasetAdmin` (delete, clear). Frontend has to bind it into `DatasetBrowseSource` (`requests/0003-step7.md`).
 - No MockWebServer in the version catalog: API tests run Retrofit over a fake OkHttp interceptor (`ServerApiTest`).
 
+- Step 8: `dataset/debug/DebugTools` (test notifications, counter 349; no-ops unless `@DebugBuild` is true),
+  `DebugIdentity` (listener swaps a `debug.*` identity only for own notifications on channel `debug` in debug builds;
+  the pipeline pre-filter is unchanged), `notify/DebugNotifier`, `service/reliability/` (`NotificationAccessChecker`,
+  `DeviceHints`). Synthetic rows have ids `debug-N`. Frontend actions: `requests/0004-step8.md`.
+
 ## Notes for the next run
 - Step 8 is debug tools and polish. The server is still unreachable in tests; a real server run is for `03-server.md`.

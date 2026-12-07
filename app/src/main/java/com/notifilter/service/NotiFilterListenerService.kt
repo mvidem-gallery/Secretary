@@ -5,7 +5,10 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.notifilter.BuildConfig
 import com.notifilter.classify.NotificationInput
+import com.notifilter.dataset.debug.DebugIdentity
+import com.notifilter.pipeline.OwnPackage
 import com.notifilter.dataset.RemovalHandler
 import com.notifilter.pipeline.FilterPipeline
 import com.notifilter.pipeline.NotificationActuator
@@ -23,6 +26,7 @@ class NotiFilterListenerService : NotificationListenerService() {
 
     @Inject lateinit var pipeline: FilterPipeline
     @Inject lateinit var removalHandler: RemovalHandler
+    @Inject @OwnPackage lateinit var ownPackage: String
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -62,10 +66,17 @@ class NotiFilterListenerService : NotificationListenerService() {
             ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString().orEmpty()
         @Suppress("DEPRECATION")
         val hasPeople = (extras.get(Notification.EXTRA_PEOPLE_LIST) as? Collection<*>)?.isNotEmpty() == true
+        // Debug builds only: the debug screen's test notifications carry a fake app identity, so the pipeline does
+        // not skip them as our own. Anything else (and every release build) gets the real package.
+        val fake = DebugIdentity.resolve(
+            ownPackage, sbn.packageName, n.channelId,
+            extras.getString(DebugIdentity.EXTRA_FAKE_PACKAGE), extras.getString(DebugIdentity.EXTRA_FAKE_LABEL),
+            BuildConfig.DEBUG,
+        )
         return NotificationInput(
             key = sbn.key,
-            packageName = sbn.packageName,
-            appLabel = appLabel(sbn.packageName),
+            packageName = fake?.packageName ?: sbn.packageName,
+            appLabel = fake?.appLabel ?: appLabel(sbn.packageName),
             title = title,
             text = text,
             category = n.category,

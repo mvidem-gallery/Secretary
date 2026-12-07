@@ -42,3 +42,10 @@ changes:
     prompt: "0001"
     summary: Server client kept disabled (plan step 7, backend part) - ServerApi and DTOs per contract, Keystore-encrypted server settings, RemoteClassifier and debug fake, checkConnection, LabelSync and ModelStatus workers, AppLog, dataset delete/clear; 201+ unit tests pass
     why_safe: null
+  - id: be-0007
+    class: big
+    branch: feat/debug-tools
+    status: active
+    prompt: "0001"
+    summary: Debug tools (test notifications through a fake debug.* identity, counter 349), NotificationAccessChecker, DeviceHints, DatasetDao count/deleteSynthetic, spec 13/15 tests (plan step 8, backend part)
+    why_safe: null

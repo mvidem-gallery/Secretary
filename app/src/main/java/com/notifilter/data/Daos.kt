@@ -135,6 +135,13 @@ interface DatasetDao {
     @Query("DELETE FROM dataset")
     suspend fun deleteAll(): Int
 
+    /** Rows made by the debug tools (ids start with `debug-`), so they can be removed again. */
+    @Query("DELETE FROM dataset WHERE id LIKE 'debug-%'")
+    suspend fun deleteSynthetic(): Int
+
+    @Query("SELECT COUNT(*) FROM dataset")
+    suspend fun count(): Int
+
     @Query("SELECT COUNT(*) FROM dataset")
     fun observeUniqueCount(): Flow<Int>
 
