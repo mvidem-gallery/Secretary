@@ -4,7 +4,9 @@ Writer: architect-ops only. Infra, CI (other than the Trio stub), .env.example, 
 
 ## Notes for the next run
 - ops-0002 (feat/release-build): `assembleDebug assembleRelease` pass, including a rebuild without the build cache.
-  It is big, so it lands after review.
+  Reviewed and landed.
+- `merge.py land` cannot land a branch that merges `dev` into the prompt branch: its rebase replays the `dev`
+  commits (and its ownership gate would refuse human-owned files). Architect advances the prompt branch itself.
 - The Gradle daemon JDK comes from the user-level `org.gradle.java.home`; `gradlew.bat --version` shows it.
   A launcher `JAVA_HOME` of JDK 27 is fine while that is set.
 - One `assembleDebug assembleRelease` run on 2026-12-07 failed after `minifyReleaseWithR8` started; the error text
