@@ -43,3 +43,10 @@ changes:
     prompt: "0001"
     summary: Add the debug-only screen (test notifications, counter 349, remove synthetic rows, fake-model toggle), a Home access banner driven by NotificationAccessChecker, the Settings device hint from DeviceHintSource, single-save server token (button or focus loss) and a journal restore UI test
     why_safe: New debug route plus a changed token write path (security-sensitive). The debug entry is shown only when BuildConfig.DEBUG. assembleDebug, lint, compileDebugAndroidTestKotlin and assembleRelease pass. Compose tests compile but were not run on a device.
+  - id: fe-0007
+    class: medium
+    branch: feat/home-switch
+    status: active
+    prompt: "0001"
+    summary: Bind the Home filter switch to RulesSource, show today's counters from DailyCounters and say clearly when the filter is off
+    why_safe: Home UI, strings and its Compose test only, over existing Backend interfaces. NOT yet built, linted or test-compiled (JDK, see questions/draft-worker-jdk-not-set.md).

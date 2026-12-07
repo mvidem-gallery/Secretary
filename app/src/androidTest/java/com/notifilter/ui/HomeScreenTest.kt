@@ -4,6 +4,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -17,6 +19,7 @@ import com.notifilter.ui.home.HomeScreen
 import com.notifilter.ui.home.HomeUiState
 import com.notifilter.ui.state.DatasetProgressUi
 import com.notifilter.ui.theme.NotiFilterTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -25,8 +28,15 @@ class HomeScreenTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun show(state: HomeUiState, access: Boolean = true, onLabel: () -> Unit = {}) = compose.setContent {
-        NotiFilterTheme { HomeScreen(state, listenerAccess = access, onFixAccess = {}, onLabel = onLabel) }
+    private fun show(
+        state: HomeUiState,
+        access: Boolean = true,
+        onLabel: () -> Unit = {},
+        onFilter: (Boolean) -> Unit = {},
+    ) = compose.setContent {
+        NotiFilterTheme {
+            HomeScreen(state, listenerAccess = access, onFixAccess = {}, onLabel = onLabel, onSetFilterEnabled = onFilter)
+        }
     }
 
     private val entry = JournalEntry(
@@ -37,11 +47,31 @@ class HomeScreenTest {
 
     @Test
     fun showsTodayCountersAndTrainingProgressFromStub() {
-        show(HomeUiState(removedToday = 3, snoozedToday = 1, progress = DatasetProgressUi(0)))
+        show(HomeUiState(keptToday = 7, removedToday = 3, snoozedToday = 1, progress = DatasetProgressUi(0)))
+        compose.onNodeWithText("7").assertIsDisplayed()
+        compose.onNodeWithText("3").assertIsDisplayed()
         compose.onNodeWithText("Лишено").assertIsDisplayed()
         compose.onNodeWithText("Прибрано").assertIsDisplayed()
         compose.onNodeWithText("Відкладено").assertIsDisplayed()
         compose.onNodeWithText("0 / 350 сповіщень зібрано").assertIsDisplayed()
+    }
+
+    @Test
+    fun filterSwitchReflectsStateAndReportsToggle() {
+        var last: Boolean? = null
+        show(HomeUiState(filterEnabled = false), onFilter = { last = it })
+        compose.onNodeWithTag("filter_switch").assertIsOff().assertIsEnabled()
+        compose.onNodeWithText("Фільтр вимкнено").assertIsDisplayed()
+        compose.onNodeWithText("нічого не прибирається", substring = true).assertIsDisplayed()
+        compose.onNodeWithTag("filter_switch").performClick()
+        assertEquals(true, last)
+    }
+
+    @Test
+    fun filterSwitchIsOnByDefault() {
+        show(HomeUiState())
+        compose.onNodeWithTag("filter_switch").assertIsOn()
+        compose.onAllNodesWithText("Фільтр вимкнено").assertCountEquals(0)
     }
 
     @Test

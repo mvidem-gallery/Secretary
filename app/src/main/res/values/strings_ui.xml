@@ -45,6 +45,9 @@
 
     <!-- home -->
     <string name="home_filter_enabled">Фільтр увімкнено</string>
+    <string name="home_filter_title">Фільтр</string>
+    <string name="home_filter_off_title">Фільтр вимкнено</string>
+    <string name="home_filter_off_hint">Сповіщення й далі класифікуються та записуються, але нічого не прибирається й не відкладається.</string>
     <string name="home_access_lost">Доступ до сповіщень втрачено. Фільтр не працює.</string>
     <string name="home_access_fix">Відновити</string>
     <string name="home_today">Сьогодні</string>

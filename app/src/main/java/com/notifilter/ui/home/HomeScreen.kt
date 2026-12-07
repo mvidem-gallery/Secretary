@@ -30,7 +30,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.notifilter.R
 import com.notifilter.data.remote.ServerSettingsSource
+import com.notifilter.data.repo.DailyCounters
 import com.notifilter.data.repo.JournalSource
+import com.notifilter.data.repo.RulesSource
 import kotlinx.coroutines.launch
 import com.notifilter.data.JournalEntry
 import com.notifilter.classify.Action
@@ -50,11 +52,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import java.time.Clock
-import java.time.Instant
 import javax.inject.Inject
 
 data class HomeUiState(
+    val filterEnabled: Boolean = true,
+    val keptToday: Int = 0,
     val removedToday: Int = 0,
     val snoozedToday: Int = 0,
     val progress: DatasetProgressUi = DatasetProgressUi(0),
@@ -69,9 +71,10 @@ data class HomeUiState(
 class HomeViewModel @Inject constructor(
     private val journal: JournalSource,
     progress: DatasetProgressSource,
-    private val clock: Clock,
     private val server: ServerSettingsSource,
     private val accessChecker: NotificationAccessChecker,
+    private val rules: RulesSource,
+    counters: DailyCounters,
 ) : ViewModel() {
     private val _listenerAccess = MutableStateFlow(true)
 
@@ -80,6 +83,10 @@ class HomeViewModel @Inject constructor(
 
     fun refreshAccess() {
         _listenerAccess.value = accessChecker.isEnabled()
+    }
+
+    fun setFilterEnabled(enabled: Boolean) {
+        viewModelScope.launch { rules.setFilterEnabled(enabled) }
     }
 
     fun setAi(enabled: Boolean) {
@@ -94,12 +101,18 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { journal.markImportant(id) }
     }
 
-    val state: StateFlow<HomeUiState> = combine(journal.observe(), progress.observe(), server.observe()) { entries, prog, srv ->
-        val dayStart = Instant.now(clock).atZone(clock.zone).toLocalDate().atStartOfDay(clock.zone).toInstant().toEpochMilli()
-        val today = entries.filter { it.postedAt >= dayStart }
+    val state: StateFlow<HomeUiState> = combine(
+        journal.observe(),
+        progress.observe(),
+        server.observe(),
+        rules.observeSettings(),
+        counters.observeToday(),
+    ) { entries, prog, srv, settings, day ->
         HomeUiState(
-            removedToday = today.count { it.action == Action.REMOVE },
-            snoozedToday = today.count { it.action == Action.SNOOZE },
+            filterEnabled = settings.filterEnabled,
+            keptToday = day.kept,
+            removedToday = day.removed,
+            snoozedToday = day.snoozed,
             progress = prog,
             recentRemoved = entries.filter { it.action == Action.REMOVE }.take(RECENT_LIMIT),
             aiEnabled = srv.serverEnabled,
@@ -126,6 +139,7 @@ fun HomeRoute(onLabel: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
         onRestore = viewModel::restore,
         onWasImportant = viewModel::markImportant,
         onSetAi = viewModel::setAi,
+        onSetFilterEnabled = viewModel::setFilterEnabled,
     )
 }
 
@@ -138,6 +152,7 @@ fun HomeScreen(
     onRestore: (Long) -> Unit = {},
     onWasImportant: (Long) -> Unit = {},
     onSetAi: (Boolean) -> Unit = {},
+    onSetFilterEnabled: (Boolean) -> Unit = {},
 ) {
     ScreenScaffold(stringResource(R.string.title_home)) { padding ->
         Column(
@@ -146,18 +161,20 @@ fun HomeScreen(
         ) {
             if (!listenerAccess) AccessBanner(onFixAccess)
 
-            // The pipeline has no on/off switch yet (see .agents/frontend/requests): shown as on, not changeable.
-            SectionCard(stringResource(R.string.home_filter_enabled)) {
+            val filterTitle = if (state.filterEnabled) R.string.home_filter_title else R.string.home_filter_off_title
+            SectionCard(stringResource(filterTitle)) {
                 SwitchRow(
                     title = stringResource(R.string.home_filter_enabled),
-                    checked = true,
-                    onCheckedChange = null,
+                    checked = state.filterEnabled,
+                    onCheckedChange = onSetFilterEnabled,
+                    description = if (state.filterEnabled) null else stringResource(R.string.home_filter_off_hint),
+                    switchModifier = Modifier.testTag("filter_switch"),
                 )
             }
 
             SectionCard(stringResource(R.string.home_today)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Counter(stringResource(R.string.home_kept), "—")
+                    Counter(stringResource(R.string.home_kept), state.keptToday.toString())
                     Counter(stringResource(R.string.home_removed), state.removedToday.toString())
                     Counter(stringResource(R.string.home_snoozed), state.snoozedToday.toString())
                 }
