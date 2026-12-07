@@ -1,5 +1,5 @@
 # QUESTION-0003: Allow plain http:// to the server over Tailscale?
-Status: open
+Status: answered
 From: frontend (.agents/frontend/questions/draft-cleartext-http.md on feat/server-settings)
 Prompt: 0001
 
@@ -11,3 +11,6 @@ Under each answer:
 - MagicDNS (recommended): allow cleartext only for `*.ts.net` hosts; the user enters `http://<machine>.<tailnet>.ts.net:8080`.
 - Any host: `usesCleartextTraffic=true` app-wide (simplest, weakest: a mistyped public http URL would send the token in clear).
 - HTTPS only: no change; run the server behind Caddy.
+
+## Answer (human, 2026-12-07)
+MagicDNS: cleartext allowed only for `*.ts.net` hosts; every other http:// stays blocked.
