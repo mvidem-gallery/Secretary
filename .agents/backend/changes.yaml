@@ -45,7 +45,7 @@ changes:
   - id: be-0007
     class: big
     branch: feat/debug-tools
-    status: active
+    status: abandoned  # superseded by be-0008 (same code, LF restored), per Architect ruling
     prompt: "0001"
     summary: Debug tools (test notifications through a fake debug.* identity, counter 349), NotificationAccessChecker, DeviceHints, DatasetDao count/deleteSynthetic, spec 13/15 tests (plan step 8, backend part)
     why_safe: null
