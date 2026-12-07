@@ -21,3 +21,5 @@ Writer: Architect only.
 - 633a283 (main): IntelliJ Kotlin skeleton (`src/Main.kt`, `.idea/`, `Secretary.iml`). No product decisions yet; untracked planning docs `01-android-app.md`, `02-training.md`, `03-server.md` sit in the root checkout.
 - f92c59e (dev): Project marked public in `trio.yaml`; commits and merges are scanned for secrets and personal data.
 - 0a40039, 3546473 (dev): `trio.yaml` test commands set to `.\gradlew.bat ...`; `ops_test` lowered to `.\gradlew.bat help` until the Android SDK is installed.
+- 4d959f3 (dev): `.gitignore` covers secret and credential files.
+- 9633485 (dev): `ops_test` raised to `.\gradlew.bat assembleDebug` (Android SDK now installed).
