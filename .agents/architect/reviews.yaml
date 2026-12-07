@@ -61,3 +61,8 @@ reviews:
     commit_sha: e83224d30b2528bb6446f921a68869e0d5a29bb5
     patch_id: b29bedbda550976b17d5f741173baab8e4449372
     notes: Server block per 8.6 (token write-only, masked; switch gated), debug-only fake toggle, Що бачить ШІ, delete/clear enabled. Nit: token is saved on every keystroke (encrypted each time); fold into step 8 polish. Cleartext HTTP left to the human (QUESTION-0003). No secrets.
+  be-0007:
+    verdict: reviewed-flagged
+    commit_sha: 12cb12b17f98593c71153b90dd6e78e06d961d15
+    patch_id: c8deb9632409b817f4099e7fddbe6e5b70ef03b6
+    notes: Logic OK (debug identity gated by BuildConfig.DEBUG and channel debug; synthetic rows removable). Flagged only for line endings - Daos.kt, DataModule.kt, NotiFilterListenerService.kt, FakeDatasetDao.kt rewritten LF to CRLF; restore LF and resubmit as be-0008.
