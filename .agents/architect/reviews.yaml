@@ -76,3 +76,8 @@ reviews:
     commit_sha: 454f6f144f44b32d7df0c6c21e8a2e88fe1197cb
     patch_id: dfa7db467f41caad492d0fc838420981d3acf5ab
     notes: Debug screen (debug only), access banner on resume, OEM hints, token saved once, journal restore test. Gap left: filter on/off switch and "Лишено" counter need Backend sources (next). No secrets.
+  be-0009:
+    verdict: reviewed-ok
+    commit_sha: 7f3e3048c49d4fd67c3741d959ab65afb9ae4a3d
+    patch_id: 179cdc8e5d2cf1d1b3bd67b37b4f19b682cf1698
+    notes: filterEnabled (off = classify and record, never act, no journal); daily kept/removed/snoozed counters best effort. No secrets.
