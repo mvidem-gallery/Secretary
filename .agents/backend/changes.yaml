@@ -57,7 +57,7 @@ changes:
     summary: Restore LF line endings in Daos.kt, DataModule.kt, NotiFilterListenerService.kt, FakeDatasetDao.kt, DebugTools files and tests (fix for be-0007 flag); no logic change, diff vs prompt branch is +44/-2 in the four edited files
     why_safe: null
   - id: be-0009
-    class: medium
+    class: big
     branch: feat/filter-switch
     status: active
     prompt: "0001"
