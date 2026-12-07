@@ -48,7 +48,8 @@ Writer: backend only.
 
 ## Notes for the next run
 - Step 8 is debug tools and polish. The server is still unreachable in tests; a real server run is for `03-server.md`.
-- Open: `questions/draft-messenger-remove-mode.md`; `requests/0006-acceptance.md` is for Frontend.
+- Messengers are never removed, even in "Прибирати" mode (accepted, spec 15). `requests/0006-acceptance.md` is for Frontend.
+- Open: the KDoc on `DailyCounters` still says "Лишено" = removed + snoozed; it means `kept` (frontend/C-0001). Fix the comment on a new branch.
 - Not covered by unit tests, check on a device: the listener reads `EXTRA_TEXT` before `EXTRA_BIG_TEXT`, so a code that
   is only in the big text is not seen; restore opens the app, not the original `contentIntent`.
 

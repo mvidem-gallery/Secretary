@@ -15,5 +15,5 @@
 
    Not verified: unit tests cannot show it.
 
-2. **Rules screen.** Messenger and SMS apps are now never removed, even in "Прибирати" mode. Wait for the answer to
-   `questions/draft-messenger-remove-mode.md` before changing any text.
+2. **Rules screen.** Messenger and SMS apps are now never removed, even in "Прибирати" mode. This is accepted behaviour (spec 15), so the
+   screen should say that "Прибирати" has no effect on these apps.
