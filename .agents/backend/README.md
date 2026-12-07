@@ -49,8 +49,9 @@ Writer: backend only.
 ## Notes for the next run
 - Step 8 is debug tools and polish. The server is still unreachable in tests; a real server run is for `03-server.md`.
 - Messengers are never removed, even in "Прибирати" mode (accepted, spec 15). `requests/0006-acceptance.md` is for Frontend.
-- Open: the KDoc on `DailyCounters` still says "Лишено" = removed + snoozed; it means `kept` (frontend/C-0001). Fix the comment on a new branch.
 - Not covered by unit tests, check on a device: the listener reads `EXTRA_TEXT` before `EXTRA_BIG_TEXT`, so a code that
   is only in the big text is not seen; restore opens the app, not the original `contentIntent`.
 
 - Home (be-0009): `RuleSettings.filterEnabled` + `RulesSource.setFilterEnabled` (off = classify and record the dataset, never act, no journal); `data/repo/DailyCounters` (DataStore, kept/removed/snoozed since local midnight) is updated by the pipeline. See `requests/0005-home.md`.
+- Settings (be-0011): every repository shares the one `settings` DataStore, which matches keys by name only. A setting
+  used by two classes gets one owner like `data/repo/RemoveThresholdPreference`; never declare its key twice.
