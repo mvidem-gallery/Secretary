@@ -41,7 +41,15 @@ Writer: backend only.
   the pipeline pre-filter is unchanged), `notify/DebugNotifier`, `service/reliability/` (`NotificationAccessChecker`,
   `DeviceHints`). Synthetic rows have ids `debug-N`. Frontend actions: `requests/0004-step8.md`.
 
+- Acceptance (be-0010): tests in `app/src/test/.../acceptance/`. `classify/ProtectedNotifications` runs in the pipeline
+  after every classifier: calls and codes are never touched, messengers are never removed (quiet-hours snooze still
+  applies). Its messenger list must include `res/raw/profile_apps.json` messengers. `safeChannel` drops channel ids with
+  more than 3 digits or an `@`; contact names inside channel ids are not detected.
+
 ## Notes for the next run
 - Step 8 is debug tools and polish. The server is still unreachable in tests; a real server run is for `03-server.md`.
+- Open: `questions/draft-messenger-remove-mode.md`; `requests/0006-acceptance.md` is for Frontend.
+- Not covered by unit tests, check on a device: the listener reads `EXTRA_TEXT` before `EXTRA_BIG_TEXT`, so a code that
+  is only in the big text is not seen; restore opens the app, not the original `contentIntent`.
 
 - Home (be-0009): `RuleSettings.filterEnabled` + `RulesSource.setFilterEnabled` (off = classify and record the dataset, never act, no journal); `data/repo/DailyCounters` (DataStore, kept/removed/snoozed since local midnight) is updated by the pipeline. See `requests/0005-home.md`.

@@ -63,3 +63,10 @@ changes:
     prompt: "0001"
     summary: Filter on/off setting (RuleSettings.filterEnabled, default on; off = keep all, no journal, dataset still recorded) and DataStore daily counters kept/removed/snoozed (DailyCounters Flow) updated by FilterPipeline; unit tests for both states and midnight reset
     why_safe: No contract or schema change; pipeline gains one constructor parameter and one settings branch, counter errors are swallowed
+  - id: be-0010
+    class: big
+    branch: feat/acceptance-tests
+    status: active
+    prompt: "0001"
+    summary: Spec 15 acceptance tests and the fixes they revealed - ProtectedNotifications guard in FilterPipeline (calls, codes, messengers never removed, overrides app mode "Remove"), code pattern anchored to word start and accepts 123-456, channel ids with digits/@ dropped from dataset/export/classify, no server workers without a configured server; 244 unit tests pass
+    why_safe: null
