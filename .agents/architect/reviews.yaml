@@ -66,3 +66,8 @@ reviews:
     commit_sha: 12cb12b17f98593c71153b90dd6e78e06d961d15
     patch_id: c8deb9632409b817f4099e7fddbe6e5b70ef03b6
     notes: Logic OK (debug identity gated by BuildConfig.DEBUG and channel debug; synthetic rows removable). Flagged only for line endings - Daos.kt, DataModule.kt, NotiFilterListenerService.kt, FakeDatasetDao.kt rewritten LF to CRLF; restore LF and resubmit as be-0008.
+  be-0008:
+    verdict: reviewed-ok
+    commit_sha: 3a145f2c93f36a54268a5016cf9d4a7aaedf3986
+    patch_id: 4228a4ea487e788a94794605e0704aba4151ac4c
+    notes: be-0007 with LF restored (+680/-2, only real lines). Debug tools gated by BuildConfig.DEBUG, access checker, OEM hints, spec-15 tests; assembleRelease compiles. No secrets.
