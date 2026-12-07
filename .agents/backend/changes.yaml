@@ -1,2 +1,72 @@
 # Writer: backend only. Register every big and medium change.
-changes: []
+changes:
+  - id: be-0001
+    class: big
+    branch: feat/server-api-contract
+    status: active
+    prompt: "0001"
+    summary: Add shared API contract openapi.yaml (spec section 10.3, DatasetRow from 10.2)
+    why_safe: null
+  - id: be-0002
+    class: big
+    branch: feat/notification-pipeline
+    status: active
+    prompt: "0001"
+    summary: Notification listener service, FilterPipeline, rule classifier, Room journal/app_rules/app_stats schema (plan step 2)
+    why_safe: null
+  - id: be-0003
+    class: big
+    branch: feat/anonymizer
+    status: active
+    prompt: "0001"
+    summary: Layered anonymizer (regex, contact names, sensitive-apps list) replacing the pass-through placeholder (plan step 3); 87 unit tests pass
+    why_safe: Self-contained module behind the Anonymizer interface; contact layer skipped without READ_CONTACTS
+  - id: be-0004
+    class: big
+    branch: feat/dataset-collection
+    status: active
+    prompt: "0001"
+    summary: Dataset table (Room v1 to v2 migration), dedup, weak labels from onNotificationRemoved, app_stats updates, journal/rules/profile sources (plan step 4); 128 unit tests pass
+    why_safe: null
+  - id: be-0005
+    class: big
+    branch: feat/labeling-and-export
+    status: active
+    prompt: "0001"
+    summary: Labeling queue, JSONL export, 350 milestone, notification channels, settings storage and the first three WorkManager workers (plan step 6, backend part); 143 unit tests pass
+    why_safe: null
+  - id: be-0006
+    class: big
+    branch: feat/server-client
+    status: active
+    prompt: "0001"
+    summary: Server client kept disabled (plan step 7, backend part) - ServerApi and DTOs per contract, Keystore-encrypted server settings, RemoteClassifier and debug fake, checkConnection, LabelSync and ModelStatus workers, AppLog, dataset delete/clear; 201+ unit tests pass
+    why_safe: null
+  - id: be-0007
+    class: big
+    branch: feat/debug-tools
+    status: abandoned  # superseded by be-0008 (same code, LF restored), per Architect ruling
+    prompt: "0001"
+    summary: Debug tools (test notifications through a fake debug.* identity, counter 349), NotificationAccessChecker, DeviceHints, DatasetDao count/deleteSynthetic, spec 13/15 tests (plan step 8, backend part)
+    why_safe: null
+  - id: be-0008
+    class: big
+    branch: feat/debug-tools
+    status: active
+    prompt: "0001"
+    summary: Restore LF line endings in Daos.kt, DataModule.kt, NotiFilterListenerService.kt, FakeDatasetDao.kt, DebugTools files and tests (fix for be-0007 flag); no logic change, diff vs prompt branch is +44/-2 in the four edited files
+    why_safe: null
+  - id: be-0009
+    class: big
+    branch: feat/filter-switch
+    status: active
+    prompt: "0001"
+    summary: Filter on/off setting (RuleSettings.filterEnabled, default on; off = keep all, no journal, dataset still recorded) and DataStore daily counters kept/removed/snoozed (DailyCounters Flow) updated by FilterPipeline; unit tests for both states and midnight reset
+    why_safe: No contract or schema change; pipeline gains one constructor parameter and one settings branch, counter errors are swallowed
+  - id: be-0010
+    class: big
+    branch: feat/acceptance-tests
+    status: merged
+    prompt: "0001"
+    summary: Spec 15 acceptance tests and the fixes they revealed - ProtectedNotifications guard in FilterPipeline (calls, codes, messengers never removed, overrides app mode "Remove"), code pattern anchored to word start and accepts 123-456, channel ids with digits/@ dropped from dataset/export/classify, no server workers without a configured server; 244 unit tests pass
+    why_safe: null

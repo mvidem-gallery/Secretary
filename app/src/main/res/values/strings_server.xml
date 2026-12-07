@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_checking">Перевірка з\'єднання…</string>
+    <string name="server_err_unauthorized">Сервер відхилив токен</string>
+    <string name="server_err_failed">Не вдалося підключитися до сервера</string>
+    <string name="server_err_not_configured">Вкажіть URL і токен</string>
+    <string name="server_model_line">Модель %1$s</string>
+    <string name="server_untrained_line">Сервер v%1$s · модель не навчена</string>
+    <string name="server_url_cleartext_hint">Звичайний http працює лише з іменем Tailscale MagicDNS (http://&lt;machine>.&lt;tailnet>.ts.net:8080). В інших випадках використовуйте https.</string>
+    <string name="server_token_saved">Токен збережено в зашифрованому вигляді</string>
+    <string name="server_token_save">Зберегти</string>
+    <string name="server_token_clear">Видалити токен</string>
+    <string name="server_check_warning">Це справжній мережевий запит до вашого сервера.</string>
+    <string name="server_check_warning_dialog">Застосунок надішле запит на вказаний сервер (перевірка здоров\'я й статусу моделі). Тексти сповіщень при цьому не відправляються.</string>
+    <string name="server_check_go">Перевірити</string>
+    <string name="set_ai_sees">Що бачить ШІ</string>
+    <string name="set_debug_fake">Тестова модель (лише debug)</string>
+    <string name="set_debug_fake_desc">Імітує модель без сервера, щоб перевірити режим «Правила + ШІ».</string>
+
+    <string name="home_mode_ai_on">Модель вирішує, коли правила не впевнені.</string>
+
+    <string name="dataset_sync_off">Не підключено</string>
+    <string name="dataset_sync_labels_off">Підключено · відправка розмітки вимкнена</string>
+    <string name="dataset_sync_progress">Надіслано %1$d з %2$d розмічених</string>
+
+    <string name="title_ai_sees">Що бачить ШІ</string>
+    <string name="ai_sees_intro">Сервер отримує лише анонімізований текст: імена, номери, посилання й коди замінено. Чутливі та небезпечні записи, а також застосунки зі списку чутливих не відправляються ніколи.</string>
+    <string name="ai_sees_empty">Поки що немає записів, які можна було б показати.</string>
+    <string name="ai_sees_example">Приклад %1$d · %2$s</string>
+</resources>

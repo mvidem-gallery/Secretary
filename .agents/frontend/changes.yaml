@@ -1,2 +1,66 @@
 # Writer: frontend only. Register every big and medium change.
-changes: []
+changes:
+  - id: fe-0001
+    class: big
+    branch: feat/app-shell
+    status: active
+    prompt: "0001"
+    summary: Add the Compose app shell with manifest, Hilt application, theme and placeholder navigation routes
+    why_safe: New files only; placeholder screens with no state, no API calls and no change to build files.
+    note: "Architect ruling was to land with --skip-tests (MissingClass for Backend's listener service; Backend's land runs the full gate on both). merge.py auto-promoted the change to big (11 files over the limit), so it needs review first."
+  - id: fe-0002
+    class: big
+    branch: feat/app-screens
+    status: active
+    prompt: "0001"
+    summary: Add the Compose screens (onboarding, home, journal, rules, settings, dataset placeholder), navigation wiring, strings and Compose tests; declare READ_CONTACTS and battery-optimisation permissions
+    why_safe: UI-only files plus manifest permissions; assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device.
+  - id: fe-0003
+    class: big
+    branch: feat/screen-data-wiring
+    status: active
+    prompt: "0001"
+    summary: Wire the screens to Backend sources (JournalSource, RulesSource, ProfileApplier, RoomDatasetProgressSource); enable restore, important, noise, always-keep and rule editing; add ic_stat_notifilter
+    why_safe: ui/** and UI resources only; the stub is removed and the Hilt binding points at Backend's implementation. assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device.
+  - id: fe-0004
+    class: big
+    branch: feat/labeling-screens
+    status: merged
+    prompt: "0001"
+    summary: Add labeling, dataset, record list and export screens, the notifilter://labeling deep link and file provider, wire settings (remove action, daily summary, retention) and call NotiFilterInitializer from the application
+    why_safe: New feature area plus manifest entries; assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device. Delete and clear wait for Backend (requests/0002).
+  - id: fe-0005
+    class: big
+    branch: feat/server-settings
+    status: active
+    prompt: "0001"
+    summary: Add the live "Сервер (ШІ)" settings block with connection check, debug-only fake model toggle, the "Що бачить ШІ" screen, the Home mode card driven by the model switch, and bind DatasetAdmin so dataset delete and clear work with a real sync status
+    why_safe: New settings feature area handling the server token (written only through Backend's encrypted ServerSettingsSource, never read back). assembleDebug, lint, compileDebugAndroidTestKotlin and unit tests pass. Compose tests compile but were not run on a device.
+  - id: fe-0006
+    class: big
+    branch: feat/debug-screen-and-polish
+    status: active
+    prompt: "0001"
+    summary: Add the debug-only screen (test notifications, counter 349, remove synthetic rows, fake-model toggle), a Home access banner driven by NotificationAccessChecker, the Settings device hint from DeviceHintSource, single-save server token (button or focus loss) and a journal restore UI test
+    why_safe: New debug route plus a changed token write path (security-sensitive). The debug entry is shown only when BuildConfig.DEBUG. assembleDebug, lint, compileDebugAndroidTestKotlin and assembleRelease pass. Compose tests compile but were not run on a device.
+  - id: fe-0007
+    class: medium
+    branch: feat/home-switch
+    status: merged
+    prompt: "0001"
+    summary: Bind the Home filter switch to RulesSource, show today's counters from DailyCounters and say clearly when the filter is off
+    why_safe: Home UI, strings and its Compose test only, over existing Backend interfaces. assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device.
+  - id: fe-0008
+    class: big
+    branch: feat/tailscale-cleartext
+    status: active
+    prompt: "0001"
+    summary: Allow cleartext HTTP only for ts.net (Tailscale MagicDNS) hosts via a network security config and show a hint on the server URL field for other http:// URLs
+    why_safe: Security-sensitive (transport policy). https is unchanged and every other host stays cleartext-blocked. assembleDebug and lint pass; ServerUrlHintTest and ServerBlockTest (15 tests) pass on an API 37 emulator.
+  - id: fe-0009
+    class: medium
+    branch: fix/startup-network-and-protected-apps
+    status: merged
+    prompt: "0001"
+    summary: Remove the emoji2 startup initializer, declare launcher package visibility (<queries>) and say on the Rules screen which apps are never removed
+    why_safe: Manifest entries, Rules screen text and its Compose test only; no state or interface change. assembleDebug, assembleRelease and lint pass and the merged release manifest was checked. No device was connected, so RulesScreenTest, emoji rendering and package visibility are unverified at runtime.

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NotiFilter</string>
+    <string name="title_onboarding">Вітаємо</string>
+    <string name="title_home">Головна</string>
+    <string name="title_journal">Журнал</string>
+    <string name="title_rules">Правила</string>
+    <string name="title_dataset">Датасет</string>
+    <string name="title_settings">Налаштування</string>
+</resources>
