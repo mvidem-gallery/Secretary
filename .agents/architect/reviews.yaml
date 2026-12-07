@@ -91,3 +91,8 @@ reviews:
     commit_sha: 9d26d46acbd88f4fd7a28cdc3cfd37a3e323440a
     patch_id: 520cf35a39ffe5034adeecc651d158e31a2cca04
     notes: Release minified, debug-signed (no keystore in git); serverEnabled stays off by default. R8 runtime unverified on device. Emoji2 initializer startup font request goes to Frontend.
+  fe-0008:
+    verdict: reviewed-ok
+    commit_sha: b2d15af3d039fd0008d9af6ddc465dc98efcd7c9
+    patch_id: a9d07eef43a0801601edd89714a7aafdb9d95b8b
+    notes: network_security_config allows cleartext only under ts.net (QUESTION-0003 MagicDNS); URL hint via OkHttp parsing. No secrets.
