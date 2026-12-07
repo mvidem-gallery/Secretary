@@ -112,8 +112,28 @@ interface DatasetDao {
     )
     suspend fun applyRemoval(id: String, reason: Int, shownSeconds: Long, label: Int?, source: String?)
 
-    @Query("UPDATE dataset SET manualLabel = :label, labeledAt = :now WHERE id = :id")
+    /** A new manual label is the most valuable one, so the row is marked unsynced and goes to the server again. */
+    @Query("UPDATE dataset SET manualLabel = :label, labeledAt = :now, synced = 0 WHERE id = :id")
     suspend fun setManualLabel(id: String, label: Int, now: Long): Int
+
+    /**
+     * The next rows for `POST /v1/labels` (spec 9, 10.2): never sensitive, never unsafe, and with some label.
+     * Oldest first, so a backlog drains in order.
+     */
+    @Query(
+        """SELECT * FROM dataset WHERE synced = 0 AND sensitive = 0 AND unsafe = 0
+           AND (manualLabel IS NOT NULL OR weakLabel IS NOT NULL) ORDER BY postedAt, id LIMIT :limit""",
+    )
+    suspend fun getUnsynced(limit: Int): List<DatasetRecord>
+
+    @Query("UPDATE dataset SET synced = 1 WHERE id IN (:ids)")
+    suspend fun markSynced(ids: List<String>): Int
+
+    @Query("DELETE FROM dataset WHERE id = :id")
+    suspend fun deleteById(id: String): Int
+
+    @Query("DELETE FROM dataset")
+    suspend fun deleteAll(): Int
 
     @Query("SELECT COUNT(*) FROM dataset")
     fun observeUniqueCount(): Flow<Int>

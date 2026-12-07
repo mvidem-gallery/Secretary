@@ -17,6 +17,12 @@ data class Decision(
     val source: DecisionSource,
     val confident: Boolean,
     val snoozeMs: Long? = null,
+    /**
+     * Set when the model or a fallback replaced an unsure rule decision: the dataset keeps what the rules said
+     * (`rule_decision`), and a model answer never becomes a weak label.
+     */
+    val ruleAction: Action? = null,
+    val ruleReason: String? = null,
 )
 
 /** Everything the pipeline extracts from one StatusBarNotification (spec section 4, step 2). */

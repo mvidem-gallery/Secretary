@@ -41,6 +41,9 @@ interface SettingsSource {
     /** Raises the labeling target to (labeled so far or the old target, whichever is higher) + [AppSettings.nextBatchSize]. */
     suspend fun startNextBatch(labeledSoFar: Int)
 
+    /** Back to the first target (350) and the milestone notification unused again: "Очистити датасет". */
+    suspend fun resetLabelingProgress()
+
     suspend fun isMilestone350Notified(): Boolean
     suspend fun setMilestone350Notified(value: Boolean)
 }
@@ -85,6 +88,13 @@ class AppSettingsRepository @Inject constructor(private val store: DataStore<Pre
             val size = it[NEXT_BATCH] ?: DEFAULT_NEXT_BATCH
             val old = it[LABELING_TARGET] ?: DATASET_TARGET
             it[LABELING_TARGET] = maxOf(old, labeledSoFar) + size
+        }
+    }
+
+    override suspend fun resetLabelingProgress() {
+        store.edit {
+            it.remove(LABELING_TARGET)
+            it[MILESTONE_350] = false
         }
     }
 

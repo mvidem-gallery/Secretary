@@ -36,7 +36,10 @@ class CompositeClassifierTest {
     }
 
     @Test fun `remote used when enabled and rules unsure`() = runTest {
-        assertEquals(model, CompositeClassifier(fixed(unsure), fixed(model)) { true }.classify(input, anon))
+        assertEquals(
+            model.copy(ruleAction = Action.KEEP, ruleReason = "r"),
+            CompositeClassifier(fixed(unsure), fixed(model)) { true }.classify(input, anon),
+        )
     }
 
     @Test fun `remote exception gives KEEP fallback`() = runTest {

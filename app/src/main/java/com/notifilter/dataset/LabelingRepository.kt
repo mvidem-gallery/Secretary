@@ -148,6 +148,20 @@ class LabelingRepository @Inject constructor(
         skipped.value = emptyList()
     }
 
+    /** The record was deleted: drop it from the skipped list, the undo stack and the pinned card. */
+    fun forget(id: String) {
+        skipped.update { it - id }
+        undoStack.update { it - id }
+        if (pinned.value == id) pinned.value = null
+    }
+
+    /** The dataset was cleared: empty the session queue (skipped cards, undo stack). */
+    fun resetSession() {
+        skipped.value = emptyList()
+        undoStack.value = emptyList()
+        pinned.value = null
+    }
+
     private class Snapshot(
         val unlabeled: List<DatasetRecord>,
         val manual: Int,

@@ -35,3 +35,10 @@ changes:
     prompt: "0001"
     summary: Labeling queue, JSONL export, 350 milestone, notification channels, settings storage and the first three WorkManager workers (plan step 6, backend part); 143 unit tests pass
     why_safe: null
+  - id: be-0006
+    class: big
+    branch: feat/server-client
+    status: active
+    prompt: "0001"
+    summary: Server client kept disabled (plan step 7, backend part) - ServerApi and DTOs per contract, Keystore-encrypted server settings, RemoteClassifier and debug fake, checkConnection, LabelSync and ModelStatus workers, AppLog, dataset delete/clear; 201+ unit tests pass
+    why_safe: null

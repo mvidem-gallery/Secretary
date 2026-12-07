@@ -1,8 +1,17 @@
 package com.notifilter.work
 
 import android.content.Context
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ListenableWorker
+import androidx.work.NetworkType
+import com.notifilter.data.log.AppLog
+import com.notifilter.data.remote.LabelSync
+import com.notifilter.data.remote.ServerRepository
+import com.notifilter.data.remote.WorkOutcome
+import kotlinx.coroutines.CancellationException
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
@@ -62,6 +71,8 @@ interface WorkEntryPoint {
     fun journalCleanup(): JournalCleanup
     fun dailySummary(): DailySummary
     fun datasetNotifier(): DatasetNotifier
+    fun labelSync(): LabelSync
+    fun serverRepository(): ServerRepository
 }
 
 private fun Context.entryPoint() = EntryPointAccessors.fromApplication(applicationContext, WorkEntryPoint::class.java)
@@ -74,6 +85,42 @@ class JournalCleanupWorker(context: Context, params: WorkerParameters) : Corouti
 class DailySummaryWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = runCatching { applicationContext.entryPoint().dailySummary().run() }
         .fold({ Result.success() }, { Result.retry() })
+}
+
+/** Failed server work is retried a few times with backoff, then left to the next period. */
+private const val MAX_ATTEMPTS = 3
+
+private fun CoroutineWorker.retryOrWait(): ListenableWorker.Result =
+    if (runAttemptCount < MAX_ATTEMPTS) ListenableWorker.Result.retry() else ListenableWorker.Result.success()
+
+/** `POST /v1/labels` every 6 h on an unmetered network. Scheduled only while the server is on (spec 9). */
+class LabelSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result = try {
+        when (applicationContext.entryPoint().labelSync().run().outcome) {
+            WorkOutcome.FAILED -> retryOrWait()
+            else -> Result.success()
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        AppLog.w("Label sync worker failed", e)
+        retryOrWait()
+    }
+}
+
+/** `GET /v1/model` every 12 h. Scheduled only while the server is on (spec 9). */
+class ModelStatusWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result = try {
+        when (applicationContext.entryPoint().serverRepository().refreshModelStatus()) {
+            WorkOutcome.FAILED -> retryOrWait()
+            else -> Result.success()
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        AppLog.w("Model status worker failed", e)
+        retryOrWait()
+    }
 }
 
 /** "Нагадати завтра": one-shot, 24 h after the tap. */
@@ -126,7 +173,36 @@ class BackgroundScheduler @Inject constructor(
         wm.enqueueUniquePeriodicWork(SUMMARY, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
+    /**
+     * The server workers exist only while the server is switched on: [serverEnabled] schedules the model status
+     * check (12 h) and, with [sendLabels], the label upload (6 h, Wi-Fi). Otherwise both are cancelled.
+     */
+    fun applyServer(serverEnabled: Boolean, sendLabels: Boolean) {
+        val wm = workManager.get()
+        if (!serverEnabled) {
+            wm.cancelUniqueWork(MODEL_STATUS)
+            wm.cancelUniqueWork(LABEL_SYNC)
+            return
+        }
+        val model = PeriodicWorkRequestBuilder<ModelStatusWorker>(12, TimeUnit.HOURS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, TimeUnit.MINUTES)
+            .build()
+        wm.enqueueUniquePeriodicWork(MODEL_STATUS, ExistingPeriodicWorkPolicy.KEEP, model)
+        if (!sendLabels) {
+            wm.cancelUniqueWork(LABEL_SYNC)
+            return
+        }
+        val sync = PeriodicWorkRequestBuilder<LabelSyncWorker>(6, TimeUnit.HOURS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
+            .build()
+        wm.enqueueUniquePeriodicWork(LABEL_SYNC, ExistingPeriodicWorkPolicy.KEEP, sync)
+    }
+
     companion object {
+        const val MODEL_STATUS = "model_status"
+        const val LABEL_SYNC = "label_sync"
         const val CLEANUP = "journal_cleanup"
         const val SUMMARY = "daily_summary"
     }

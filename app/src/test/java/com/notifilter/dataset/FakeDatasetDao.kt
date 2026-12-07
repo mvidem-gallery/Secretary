@@ -47,7 +47,20 @@ class FakeDatasetDao(var failInsert: Boolean = false) : DatasetDao {
     }
 
     override suspend fun setManualLabel(id: String, label: Int, now: Long) =
-        update(id) { it.copy(manualLabel = label, labeledAt = now) }
+        update(id) { it.copy(manualLabel = label, labeledAt = now, synced = false) }
+
+    override suspend fun getUnsynced(limit: Int): List<DatasetRecord> =
+        rows.filter { !it.synced && !it.sensitive && !it.unsafe && (it.manualLabel != null || it.weakLabel != null) }
+            .sortedWith(compareBy({ it.postedAt }, { it.id })).take(limit)
+
+    override suspend fun markSynced(ids: List<String>): Int {
+        var n = 0
+        ids.forEach { n += update(it) { r -> r.copy(synced = true) } }
+        return n
+    }
+
+    override suspend fun deleteById(id: String): Int = if (rows.removeAll { it.id == id }) 1 else 0
+    override suspend fun deleteAll(): Int = rows.size.also { rows.clear() }
 
     override fun observeUniqueCount(): Flow<Int> = flowOf(rows.size)
     override fun observeManualCount(): Flow<Int> = flowOf(rows.count { it.manualLabel != null })

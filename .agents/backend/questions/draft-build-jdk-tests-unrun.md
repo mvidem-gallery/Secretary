@@ -1,6 +1,6 @@
 # Backend unit tests could not be run: Gradle build fails on JDK 27
 
-Status: open
+Status: resolved (the build runs with JAVA_HOME at Android Studio's JBR; `assembleDebug testDebugUnitTest lint` pass)
 
 Same root cause as `.agents/frontend/questions/draft-build-jdk.md`. The only JDK is 27, and AGP 9.1's
 `JdkImageTransform` (`jlink`) fails in `:app:compileDebugJavaWithJavac`, so `testDebugUnitTest` and

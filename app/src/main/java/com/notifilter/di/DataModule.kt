@@ -14,6 +14,17 @@ import com.notifilter.anonymize.LayeredAnonymizer
 import com.notifilter.anonymize.SensitiveApps
 import com.notifilter.classify.Classifier
 import com.notifilter.classify.CompositeClassifier
+import com.notifilter.classify.ConfiguredRemoteClassifier
+import com.notifilter.classify.FakeRemoteClassifier
+import com.notifilter.classify.RemoteClassifier
+import com.notifilter.data.remote.SecretCipher
+import com.notifilter.data.remote.KeystoreSecretCipher
+import com.notifilter.data.remote.ServerApiSource
+import com.notifilter.data.remote.ServerClientFactory
+import com.notifilter.data.remote.ServerSettingsRepository
+import com.notifilter.data.remote.ServerSettingsSource
+import com.notifilter.dataset.DatasetAdmin
+import com.notifilter.dataset.DatasetAdminRepository
 import com.notifilter.classify.KeywordLists
 import com.notifilter.classify.KeywordsProvider
 import com.notifilter.classify.RuleClassifier
@@ -105,9 +116,21 @@ object PipelineModule {
         return ProfileAppsProvider { parsed }
     }
 
-    /** Rules only for now; RemoteClassifier is wired in step 7. */
+    /**
+     * Rules always; the remote classifier (the server, or the fake in a debug build with the debug setting on) only
+     * while "Використовувати модель" is on and the rules were not confident.
+     */
     @Provides @Singleton
-    fun classifier(rules: RuleClassifier): Classifier = CompositeClassifier(rules)
+    fun classifier(
+        rules: RuleClassifier,
+        real: RemoteClassifier,
+        fake: FakeRemoteClassifier,
+        serverSettings: ServerSettingsSource,
+    ): Classifier = CompositeClassifier(
+        rules = rules,
+        remote = ConfiguredRemoteClassifier(real, fake, serverSettings),
+        remoteEnabled = { serverSettings.current().serverEnabled },
+    )
 }
 
 @Module
@@ -125,4 +148,8 @@ abstract class BindingsModule {
     @Binds abstract fun datasetNotifier(impl: AndroidDatasetNotifier): DatasetNotifier
     @Binds abstract fun summaryNotifier(impl: AndroidSummaryNotifier): SummaryNotifier
     @Binds abstract fun workManagerHolder(impl: AndroidWorkManagerHolder): WorkManagerHolder
+    @Binds abstract fun serverSettings(impl: ServerSettingsRepository): ServerSettingsSource
+    @Binds abstract fun secretCipher(impl: KeystoreSecretCipher): SecretCipher
+    @Binds abstract fun serverApiSource(impl: ServerClientFactory): ServerApiSource
+    @Binds abstract fun datasetAdmin(impl: DatasetAdminRepository): DatasetAdmin
 }

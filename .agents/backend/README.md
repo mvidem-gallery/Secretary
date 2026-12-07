@@ -25,5 +25,16 @@ Writer: backend only.
 - "Прибрати беззвучно" is stored only (no listener API to mute a posted notification).
 - Frontend actions for step 6 are in `requests/0002-step6.md` (initializer call, deep link, receiver in the manifest).
 
+- Step 7: `data/remote/` has `ServerApi` + DTOs (contract), `ServerSettingsSource` (DataStore; token encrypted by
+  `SecretCipher`, Keystore AES-GCM), `ServerClientFactory` (`ServerApiSource`: builds Retrofit/OkHttp lazily, never while
+  the server is off except `requireEnabled = false` for the connection check), `ServerRepository` (`checkConnection`,
+  `refreshModelStatus`), `LabelSync`. `classify/RemoteClassifier.kt` has `RemoteClassifier` (800 ms, any error ->
+  KEEP/FALLBACK, sensitive/unsafe never sent), `FakeRemoteClassifier` (main, only with the debug setting) and
+  `ConfiguredRemoteClassifier`. `data/log/AppLog` is the only logger (content dropped in release).
+- `Decision.ruleAction/ruleReason` keep what the rules said when the model answered; only `source == RULE` and confident
+  decisions give a weak label. `setManualLabel` resets `synced`.
+- `dataset/DatasetAdmin` (delete, clear). Frontend has to bind it into `DatasetBrowseSource` (`requests/0003-step7.md`).
+- No MockWebServer in the version catalog: API tests run Retrofit over a fake OkHttp interceptor (`ServerApiTest`).
+
 ## Notes for the next run
-- Step 7: LabelSyncWorker, ModelStatusWorker, RemoteClassifier. `DatasetRecord.synced` and `DatasetDao.getAll` are the starting points.
+- Step 8 is debug tools and polish. The server is still unreachable in tests; a real server run is for `03-server.md`.

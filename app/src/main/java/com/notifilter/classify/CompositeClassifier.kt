@@ -1,6 +1,7 @@
 package com.notifilter.classify
 
 import com.notifilter.anonymize.AnonymizedText
+import com.notifilter.data.log.AppLog
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -19,17 +20,26 @@ class CompositeClassifier(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            AppLog.w("Rule classifier failed", e)
             return fallback()
         }
         if (ruleDecision.confident || remote == null) return ruleDecision
         return try {
-            if (remoteEnabled()) remote.classify(input, anon) else ruleDecision
+            if (remoteEnabled()) {
+                remote.classify(input, anon).withRule(ruleDecision)
+            } else {
+                ruleDecision
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            fallback()
+            AppLog.w("Remote classifier failed", e)
+            fallback().withRule(ruleDecision)
         }
     }
+
+    /** Keeps what the rules said next to a model or fallback answer (see [Decision.ruleAction]). */
+    private fun Decision.withRule(rule: Decision) = copy(ruleAction = rule.action, ruleReason = rule.reason)
 
     private fun fallback() =
         Decision(Action.KEEP, null, "Помилка класифікації, лишаємо", DecisionSource.FALLBACK, false)

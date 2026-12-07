@@ -2,6 +2,7 @@ package com.notifilter.work
 
 import android.content.Context
 import androidx.work.WorkManager
+import com.notifilter.data.remote.ServerSettingsSource
 import com.notifilter.data.repo.SettingsSource
 import com.notifilter.dataset.MilestoneChecker
 import com.notifilter.notify.NotificationChannels
@@ -26,6 +27,7 @@ class NotiFilterInitializer @Inject constructor(
     private val scheduler: BackgroundScheduler,
     private val settings: SettingsSource,
     private val milestone: MilestoneChecker,
+    private val serverSettings: ServerSettingsSource,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var started = false
@@ -43,6 +45,13 @@ class NotiFilterInitializer @Inject constructor(
                 .collect { (enabled, minute) -> runCatching { scheduler.applySummary(enabled, minute) } }
         }
         scope.launch { runCatching { milestone.watch() } }
+        // The server workers are scheduled only while "Використовувати модель" is on.
+        scope.launch {
+            serverSettings.observe()
+                .map { it.serverEnabled to it.sendLabels }
+                .distinctUntilChanged()
+                .collect { (enabled, send) -> runCatching { scheduler.applyServer(enabled, send) } }
+        }
     }
 }
 

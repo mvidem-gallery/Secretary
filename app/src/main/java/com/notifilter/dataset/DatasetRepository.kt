@@ -4,6 +4,7 @@ import com.notifilter.anonymize.AnonymizedText
 import com.notifilter.anonymize.SensitiveApps
 import com.notifilter.classify.Action
 import com.notifilter.classify.Decision
+import com.notifilter.classify.DecisionSource
 import com.notifilter.classify.NotificationInput
 import com.notifilter.data.DatasetDao
 import com.notifilter.data.DatasetRecord
@@ -46,8 +47,8 @@ class DatasetRepository @Inject constructor(
             anonTitle = anon.title,
             anonText = anon.text,
             postedAt = input.postedAt,
-            ruleDecision = decision.action.name,
-            ruleReason = decision.reason,
+            ruleDecision = (decision.ruleAction ?: decision.action).name,
+            ruleReason = decision.ruleReason ?: decision.reason,
             weakLabel = label,
             weakLabelSource = source,
             sensitive = sensitiveApps.isSensitive(input.packageName, alwaysApps),
@@ -61,7 +62,8 @@ class DatasetRepository @Inject constructor(
 
     /** Confident rules label KEEP as important and REMOVE as noise. Snooze and unsure decisions give no label. */
     private fun ruleLabel(decision: Decision): Pair<Int?, String?> = when {
-        !decision.confident -> null to null
+        // A model answer or a fallback is not a rule: it must never become a weak label.
+        decision.source != DecisionSource.RULE || !decision.confident -> null to null
         decision.action == Action.KEEP -> 1 to WeakLabelSource.RULE
         decision.action == Action.REMOVE -> 0 to WeakLabelSource.RULE
         else -> null to null

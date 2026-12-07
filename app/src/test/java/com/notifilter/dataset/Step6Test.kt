@@ -56,6 +56,10 @@ class FakeSettings(initial: AppSettings = AppSettings()) : SettingsSource {
         val s = state.value
         state.value = s.copy(labelingTarget = maxOf(s.labelingTarget, labeledSoFar) + s.nextBatchSize)
     }
+    override suspend fun resetLabelingProgress() {
+        state.value = state.value.copy(labelingTarget = AppSettingsRepository.DATASET_TARGET)
+        milestone = false
+    }
     override suspend fun isMilestone350Notified() = milestone
     override suspend fun setMilestone350Notified(value: Boolean) { milestone = value }
 }
