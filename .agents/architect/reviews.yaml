@@ -51,3 +51,8 @@ reviews:
     commit_sha: 91758de79ff3a379c7cc60821dee73a8300978f2
     patch_id: 8f9d8a26089252ef9ed5cdff44f5d30ce2db96de
     notes: Labeling, dataset, records, export (SAF + share via non-exported FileProvider on cache/exports), deep link, settings wiring. Delete/clear disabled pending Backend (frontend/requests/0002). No secrets.
+  be-0006:
+    verdict: reviewed-ok
+    commit_sha: b47af0eecce63f043e2eed1bc7ae0613cdedbab0
+    patch_id: d3c97bed7e405fabe8f63fe46a34ec0af7b262a9
+    notes: ServerApi/DTOs per contract; token AES-256-GCM with non-exportable Keystore key; no client built while disabled; RemoteClassifier 800 ms with KEEP fallback; sync excludes sensitive/unsafe; AppLog drops content in release; dataset delete/clear. No secrets.
