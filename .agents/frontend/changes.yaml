@@ -50,3 +50,10 @@ changes:
     prompt: "0001"
     summary: Bind the Home filter switch to RulesSource, show today's counters from DailyCounters and say clearly when the filter is off
     why_safe: Home UI, strings and its Compose test only, over existing Backend interfaces. assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device.
+  - id: fe-0008
+    class: big
+    branch: feat/tailscale-cleartext
+    status: active
+    prompt: "0001"
+    summary: Allow cleartext HTTP only for ts.net (Tailscale MagicDNS) hosts via a network security config and show a hint on the server URL field for other http:// URLs
+    why_safe: Security-sensitive (transport policy). https is unchanged and every other host stays cleartext-blocked. assembleDebug and lint pass; ServerUrlHintTest and ServerBlockTest (15 tests) pass on an API 37 emulator.

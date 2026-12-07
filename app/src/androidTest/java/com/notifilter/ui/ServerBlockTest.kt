@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.notifilter.data.remote.ServerSettings
 import com.notifilter.data.remote.ServerStatus
 import com.notifilter.ui.settings.CheckOutcome
@@ -106,6 +107,17 @@ class ServerBlockTest {
         show(ServerUiState(verifiedUntrained))
         compose.onNodeWithText("Токен збережено в зашифрованому вигляді").assertIsDisplayed()
         compose.onNodeWithTag("server_token_clear").assertIsDisplayed()
+    }
+
+    @Test
+    fun plainHttpUrlOutsideTailscaleShowsTheHint() {
+        show(ServerUiState())
+        compose.onNodeWithTag("server_url_hint", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("server_url").performTextInput("http://192.168.1.10:8080")
+        compose.onNodeWithTag("server_url_hint", useUnmergedTree = true)
+            .assertTextContains("http://<machine>.<tailnet>.ts.net:8080", substring = true)
+        compose.onNodeWithTag("server_url").performTextReplacement("http://pc.tail1234.ts.net:8080")
+        compose.onNodeWithTag("server_url_hint", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

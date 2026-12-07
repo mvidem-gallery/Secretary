@@ -6,6 +6,7 @@
     <string name="server_err_not_configured">Вкажіть URL і токен</string>
     <string name="server_model_line">Модель %1$s</string>
     <string name="server_untrained_line">Сервер v%1$s · модель не навчена</string>
+    <string name="server_url_cleartext_hint">Звичайний http працює лише з іменем Tailscale MagicDNS (http://&lt;machine>.&lt;tailnet>.ts.net:8080). В інших випадках використовуйте https.</string>
     <string name="server_token_saved">Токен збережено в зашифрованому вигляді</string>
     <string name="server_token_save">Зберегти</string>
     <string name="server_token_clear">Видалити токен</string>

@@ -175,10 +175,17 @@ fun ServerBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        val cleartextHint = needsCleartextHint(url)
         OutlinedTextField(
             value = url,
             onValueChange = { url = it; onUrl(it) },
             singleLine = true,
+            isError = cleartextHint,
+            supportingText = if (cleartextHint) {
+                { Text(stringResource(R.string.server_url_cleartext_hint), Modifier.testTag("server_url_hint")) }
+            } else {
+                null
+            },
             label = { Text(stringResource(R.string.set_server_url)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier.fillMaxWidth().testTag("server_url"),

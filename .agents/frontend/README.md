@@ -12,5 +12,5 @@ Writer: frontend only.
 - Home «Лишено» shows `DayCounts.kept` (spec 8.2 lists it beside «Прибрано» and «Відкладено»); see corrections C-0001.
 
 ## Notes for the next run
-- Compose tests (androidTest) compile only; never run on a device.
-- Open question: cleartext http:// for local servers (questions/draft-cleartext-http.md); manifest untouched.
+- androidTest runs with `connectedDebugAndroidTest` on the local AVD (boot it `-read-only -no-window`). Known failure: DebugScreenTest.settingsShowsDeviceHintAndDebugEntry (device hint is below the fold; the test does not scroll).
+- Cleartext http is allowed only under ts.net (QUESTION-0003): res/xml/network_security_config.xml and ui/settings/ServerUrlHint.kt must stay in step.
