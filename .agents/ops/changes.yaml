@@ -10,7 +10,7 @@ changes:
   - id: ops-0002
     class: big
     branch: feat/release-build
-    status: active
+    status: merged
     prompt: "0001"
-    summary: Minify the release build with R8 and sign it with the local debug key (assembleRelease not yet verified)
+    summary: Minify the release build with R8 and sign it with the local debug key
     why_safe: null

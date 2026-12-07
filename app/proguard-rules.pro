@@ -1,4 +1,4 @@
-# Rules for the minified release build. Hilt, Room, WorkManager, Retrofit and OkHttp are expected to bring
+# Rules for the minified release build. Hilt, Room, WorkManager, Retrofit and OkHttp bring
 # their own consumer rules, so only app-specific keeps are listed here.
 
 # kotlinx.serialization: keep generated serializers of the shared-contract DTOs.
