@@ -96,3 +96,11 @@ reviews:
     commit_sha: b2d15af3d039fd0008d9af6ddc465dc98efcd7c9
     patch_id: a9d07eef43a0801601edd89714a7aafdb9d95b8b
     notes: network_security_config allows cleartext only under ts.net (QUESTION-0003 MagicDNS); URL hint via OkHttp parsing. No secrets.
+  fe-0007:
+    verdict: reviewed-ok
+    commit_sha: 0e6829b
+    notes: Home filter switch bound to RulesSource, daily counters, off state explained, Compose tests. Reviewed after landing.
+  fe-0009:
+    verdict: reviewed-ok
+    commit_sha: ac4c928
+    notes: emoji2 startup initializer removed (no startup network), launcher queries, Rules screen names never-removed apps. Reviewed after landing.
