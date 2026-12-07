@@ -80,6 +80,8 @@
     <string name="mode_always">Завжди</string>
     <string name="mode_auto">Авто</string>
     <string name="mode_remove">Прибирати</string>
+    <string name="rules_never_removed">Відомі месенджери й SMS-застосунки, дзвінки та коди підтвердження не прибираються в жодному режимі.</string>
+    <string name="rules_protected_app">«Прибирати» тут не діє: сповіщення цього застосунку ніколи не прибираються.</string>
     <string name="rules_keywords">Ключові слова</string>
     <string name="rules_green">Лишати</string>
     <string name="rules_red">Прибирати</string>

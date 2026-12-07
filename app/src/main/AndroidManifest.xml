@@ -10,6 +10,14 @@
         android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
         tools:ignore="BatteryLife" />
 
+    <!-- Launchable apps must be visible: restored notifications open them and the lists show their names. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:name="com.notifilter.NotiFilterApp"
         android:allowBackup="false"
@@ -41,6 +49,17 @@
         <receiver
             android:name="com.notifilter.notify.LabelingActionReceiver"
             android:exported="false" />
+
+        <!-- No downloadable emoji font request at startup (spec 15); emoji come from the system fonts. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
 
         <!-- Share option of the dataset export (spec 7.5). -->
         <provider

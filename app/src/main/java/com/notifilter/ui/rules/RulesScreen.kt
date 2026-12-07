@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -39,6 +40,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.notifilter.R
+import com.notifilter.classify.Action
+import com.notifilter.classify.Decision
+import com.notifilter.classify.DecisionSource
+import com.notifilter.classify.NotificationInput
+import com.notifilter.classify.ProtectedNotifications
 import com.notifilter.classify.QuietHours
 import com.notifilter.classify.RuleSettings
 import com.notifilter.data.AppMode
@@ -73,6 +79,19 @@ fun buildAppRows(items: List<AppRuleItem>, query: String): List<AppRow> {
     return items
         .filter { q.isEmpty() || it.appLabel.lowercase().contains(q) || it.packageName.lowercase().contains(q) }
         .map { AppRow(it.packageName, it.appLabel, it.mode) }
+}
+
+/**
+ * True when the pipeline's guard keeps this app's notifications even in "remove" mode. Asks the guard itself with an
+ * empty notification, so the screen cannot drift from its package lists.
+ */
+private fun isNeverRemoved(packageName: String): Boolean {
+    val probe = NotificationInput(
+        key = "", packageName = packageName, appLabel = "", title = "", text = "",
+        category = null, channelId = null, postedAt = 0L, isFromContact = false,
+    )
+    val remove = Decision(Action.REMOVE, null, "", DecisionSource.RULE, true)
+    return ProtectedNotifications.guard(probe, remove).action == Action.KEEP
 }
 
 /** Everything the rules screen can change; defaults keep previews and tests simple. */
@@ -153,6 +172,12 @@ fun RulesScreen(
                 if (state.apps.isEmpty()) {
                     Text(stringResource(R.string.rules_apps_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                Text(
+                    stringResource(R.string.rules_never_removed),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("never_removed_note"),
+                )
                 state.apps.forEach { app -> AppModeRow(app, actions.onMode) }
             }
             SectionCard(stringResource(R.string.rules_keywords)) {
@@ -220,6 +245,14 @@ private fun AppModeRow(app: AppRow, onMode: (String, AppMode) -> Unit) {
                     shape = SegmentedButtonDefaults.itemShape(index, options.size),
                 ) { Text(stringResource(label)) }
             }
+        }
+        if (app.mode == AppMode.REMOVE && isNeverRemoved(app.packageName)) {
+            Text(
+                stringResource(R.string.rules_protected_app),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("protected_hint_${app.packageName}"),
+            )
         }
     }
 }

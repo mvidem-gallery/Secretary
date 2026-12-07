@@ -13,4 +13,7 @@ Writer: frontend only.
 
 ## Notes for the next run
 - androidTest runs with `connectedDebugAndroidTest` on the local AVD (boot it `-read-only -no-window`). Known failure: DebugScreenTest.settingsShowsDeviceHintAndDebugEntry (device hint is below the fold; the test does not scroll).
+- EmojiCompat's startup initializer is removed in the manifest (spec 15: no startup network request); do not add it back.
+- Rules screen asks `ProtectedNotifications.guard` which packages are never removed; do not copy its lists into ui/.
+- Not yet checked on a device (fe-0009): RulesScreenTest, emoji rendering, and that a restored notification opens its app and shows the app name.
 - Cleartext http is allowed only under ts.net (QUESTION-0003): res/xml/network_security_config.xml and ui/settings/ServerUrlHint.kt must stay in step.

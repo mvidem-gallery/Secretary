@@ -57,3 +57,10 @@ changes:
     prompt: "0001"
     summary: Allow cleartext HTTP only for ts.net (Tailscale MagicDNS) hosts via a network security config and show a hint on the server URL field for other http:// URLs
     why_safe: Security-sensitive (transport policy). https is unchanged and every other host stays cleartext-blocked. assembleDebug and lint pass; ServerUrlHintTest and ServerBlockTest (15 tests) pass on an API 37 emulator.
+  - id: fe-0009
+    class: medium
+    branch: fix/startup-network-and-protected-apps
+    status: merged
+    prompt: "0001"
+    summary: Remove the emoji2 startup initializer, declare launcher package visibility (<queries>) and say on the Rules screen which apps are never removed
+    why_safe: Manifest entries, Rules screen text and its Compose test only; no state or interface change. assembleDebug, assembleRelease and lint pass and the merged release manifest was checked. No device was connected, so RulesScreenTest, emoji rendering and package visibility are unverified at runtime.
