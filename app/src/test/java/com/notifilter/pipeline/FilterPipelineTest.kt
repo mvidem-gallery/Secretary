@@ -78,7 +78,7 @@ class FilterPipelineTest {
 
     private fun pipeline() = FilterPipeline(
         PassThroughAnonymizer(), classifier, { settings }, journal, stats,
-        DatasetRepository(dataset, SensitiveApps(setOf("com.bank"))), clock, "com.notifilter",
+        DatasetRepository(dataset, SensitiveApps(setOf("com.bank"))), clock, FakeCounters(), "com.notifilter",
     )
 
     private fun input(

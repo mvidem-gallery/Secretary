@@ -11,6 +11,7 @@ import com.notifilter.dataset.DatasetRepository
 import com.notifilter.data.JournalDao
 import com.notifilter.data.JournalEntry
 import com.notifilter.data.recordPosted
+import com.notifilter.data.repo.DailyCounters
 import kotlinx.coroutines.CancellationException
 import java.time.Clock
 import javax.inject.Inject
@@ -44,6 +45,7 @@ class FilterPipeline @Inject constructor(
     private val statsDao: AppStatsDao,
     private val datasetRepository: DatasetRepository,
     private val clock: Clock,
+    private val counters: DailyCounters,
     @param:OwnPackage private val ownPackage: String,
 ) {
     suspend fun process(input: NotificationInput, actuator: NotificationActuator): PipelineOutcome {
@@ -51,12 +53,17 @@ class FilterPipeline @Inject constructor(
         return try {
             val anon = anonymizer.anonymize(input)
             val decision = classifier.classify(input, anon)
-            val outcome = when (decision.action) {
-                Action.KEEP -> PipelineOutcome.KEPT
-                Action.SNOOZE -> PipelineOutcome.SNOOZED
-                Action.REMOVE -> PipelineOutcome.REMOVED
-            }
             val settings = settingsSource.load()
+            // Filter off: classify and record as usual (the dataset keeps its weak labels), but never act.
+            val outcome = if (!settings.filterEnabled) {
+                PipelineOutcome.KEPT
+            } else {
+                when (decision.action) {
+                    Action.KEEP -> PipelineOutcome.KEPT
+                    Action.SNOOZE -> PipelineOutcome.SNOOZED
+                    Action.REMOVE -> PipelineOutcome.REMOVED
+                }
+            }
             // Stats and the dataset row are best effort and must not block the decision.
             runCatching { statsDao.recordPosted(input.packageName, input.appLabel, clock.millis()) }
             val alwaysApps = settings.appModes.filterValues { it == AppMode.ALWAYS }.keys
@@ -67,7 +74,10 @@ class FilterPipeline @Inject constructor(
             } catch (e: Exception) {
                 null
             }
-            if (outcome == PipelineOutcome.KEPT) return outcome
+            if (outcome == PipelineOutcome.KEPT) {
+                countSafely(outcome)
+                return outcome
+            }
 
             val removeSnoozeMs = settings.removeSnoozeMinutes?.let { it * 60_000L }
             val snoozeMs = when (decision.action) {
@@ -93,17 +103,29 @@ class FilterPipeline @Inject constructor(
                     datasetId = datasetId,
                 ),
             )
-            if (snoozeMs != null) {
+            val result = if (snoozeMs != null) {
                 actuator.snooze(input.key, snoozeMs)
                 PipelineOutcome.SNOOZED
             } else {
                 actuator.cancel(input.key)
                 PipelineOutcome.REMOVED
             }
+            countSafely(result)
+            result
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             PipelineOutcome.KEPT
+        }
+    }
+
+    private suspend fun countSafely(outcome: PipelineOutcome) {
+        try {
+            counters.increment(outcome)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The counter is cosmetic and never changes the decision.
         }
     }
 

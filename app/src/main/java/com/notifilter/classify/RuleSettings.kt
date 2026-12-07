@@ -16,6 +16,8 @@ data class RuleSettings(
     val quietHours: QuietHours = QuietHours(false, 22 * 60, 7 * 60),
     /** null = cancel the notification; otherwise snooze removed notifications for this many minutes. */
     val removeSnoozeMinutes: Int? = null,
+    /** Master switch: false = keep everything, no journal rows, dataset still recorded. */
+    val filterEnabled: Boolean = true,
 )
 
 /** Where rule settings come from. Implemented by [com.notifilter.data.repo.RulesRepository] (DataStore + Room). */

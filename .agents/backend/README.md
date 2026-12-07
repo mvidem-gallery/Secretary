@@ -43,3 +43,5 @@ Writer: backend only.
 
 ## Notes for the next run
 - Step 8 is debug tools and polish. The server is still unreachable in tests; a real server run is for `03-server.md`.
+
+- Home (be-0009): `RuleSettings.filterEnabled` + `RulesSource.setFilterEnabled` (off = classify and record the dataset, never act, no journal); `data/repo/DailyCounters` (DataStore, kept/removed/snoozed since local midnight) is updated by the pipeline. See `requests/0005-home.md`.

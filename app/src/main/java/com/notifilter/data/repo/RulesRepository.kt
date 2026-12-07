@@ -52,6 +52,9 @@ interface RulesSource {
 
     /** Server removal threshold, kept within 0.70..0.95. Used by the model classifier in step 7. */
     suspend fun setRemoveThreshold(value: Float)
+
+    /** Master switch (spec 8.2). Off: the pipeline keeps everything but still records the dataset. Default on. */
+    suspend fun setFilterEnabled(enabled: Boolean)
 }
 
 /**
@@ -90,6 +93,7 @@ class RulesRepository @Inject constructor(
                     endMinute = prefs[QUIET_END] ?: DEFAULT_QUIET_END,
                 ),
                 removeSnoozeMinutes = prefs[SNOOZE_MIN]?.takeIf { it > 0 },
+                filterEnabled = prefs[FILTER_ON] ?: true,
             )
         }
 
@@ -146,6 +150,10 @@ class RulesRepository @Inject constructor(
         store.edit { it[THRESHOLD] = value.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD) }
     }
 
+    override suspend fun setFilterEnabled(enabled: Boolean) {
+        store.edit { it[FILTER_ON] = enabled }
+    }
+
     private suspend fun editKeywords(group: KeywordGroup, change: (List<String>) -> List<String>) {
         val defaultLists: KeywordLists = defaults.keywords()
         store.edit { prefs ->
@@ -175,6 +183,7 @@ class RulesRepository @Inject constructor(
         private val QUIET_START = intPreferencesKey("quiet_start")
         private val QUIET_END = intPreferencesKey("quiet_end")
         private val SNOOZE_MIN = intPreferencesKey("remove_snooze_minutes")
+        private val FILTER_ON = booleanPreferencesKey("filter_enabled")
         private val THRESHOLD = floatPreferencesKey("remove_threshold")
     }
 }

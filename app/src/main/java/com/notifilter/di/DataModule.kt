@@ -156,6 +156,7 @@ abstract class BindingsModule {
     @Binds abstract fun journalSource(impl: JournalRepository): JournalSource
     @Binds abstract fun profileApplier(impl: RulesProfileApplier): ProfileApplier
     @Binds abstract fun restoredNotifier(impl: AndroidRestoredNotifier): RestoredNotifier
+    @Binds abstract fun dailyCounters(impl: com.notifilter.data.repo.DataStoreDailyCounters): com.notifilter.data.repo.DailyCounters
     @Binds abstract fun settingsSource(impl: AppSettingsRepository): SettingsSource
     @Binds abstract fun labelingSource(impl: LabelingRepository): LabelingSource
     @Binds abstract fun datasetNotifier(impl: AndroidDatasetNotifier): DatasetNotifier

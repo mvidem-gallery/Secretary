@@ -61,7 +61,7 @@ class SpecCriteriaTest {
         PassThroughAnonymizer(),
         RuleClassifier({ settings }, stats, clock),
         { settings }, journal, stats,
-        DatasetRepository(dataset, SensitiveApps(emptySet())), clock, "com.notifilter",
+        DatasetRepository(dataset, SensitiveApps(emptySet())), clock, FakeCounters(), "com.notifilter",
     )
 
     /** What the listener's `extract` produces from a StatusBarNotification, without Android. */
