@@ -104,3 +104,7 @@ reviews:
     verdict: reviewed-ok
     commit_sha: ac4c928
     notes: emoji2 startup initializer removed (no startup network), launcher queries, Rules screen names never-removed apps. Reviewed after landing.
+  be-0011:
+    verdict: reviewed-ok
+    commit_sha: 6a963c4
+    notes: remove_threshold has one owner (RemoveThresholdPreference), stored as Double, reads an old Float; fixes the startup ClassCastException. Reviewed after landing.

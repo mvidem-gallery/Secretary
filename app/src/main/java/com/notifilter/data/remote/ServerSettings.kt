@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.notifilter.data.repo.RemoveThresholdPreference
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -95,7 +96,7 @@ class ServerSettingsRepository(
             serverUrl = p[URL] ?: "",
             hasToken = p[TOKEN] != null,
             serverEnabled = p[ENABLED] ?: false,
-            removeThreshold = (p[THRESHOLD] ?: DEFAULT_THRESHOLD).coerceIn(MIN_THRESHOLD, MAX_THRESHOLD),
+            removeThreshold = RemoveThresholdPreference.read(p),
             sendLabels = p[SEND_LABELS] ?: false,
             useFakeModel = fakeAllowed && (p[FAKE] ?: false),
             status = ServerStatus(
@@ -144,7 +145,7 @@ class ServerSettingsRepository(
     }
 
     override suspend fun setRemoveThreshold(value: Double) {
-        store.edit { it[THRESHOLD] = value.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD) }
+        store.edit { RemoveThresholdPreference.write(it, value) }
     }
 
     override suspend fun setSendLabels(value: Boolean) {
@@ -199,14 +200,13 @@ class ServerSettingsRepository(
     }
 
     companion object {
-        const val MIN_THRESHOLD = 0.70
-        const val MAX_THRESHOLD = 0.95
-        const val DEFAULT_THRESHOLD = 0.85
+        const val MIN_THRESHOLD = RemoveThresholdPreference.MIN
+        const val MAX_THRESHOLD = RemoveThresholdPreference.MAX
+        const val DEFAULT_THRESHOLD = RemoveThresholdPreference.DEFAULT
 
         private val URL = stringPreferencesKey("server_url")
         private val TOKEN = stringPreferencesKey("server_token_enc")
         private val ENABLED = booleanPreferencesKey("server_enabled")
-        private val THRESHOLD = doublePreferencesKey("remove_threshold")
         private val SEND_LABELS = booleanPreferencesKey("send_labels")
         private val FAKE = booleanPreferencesKey("debug_fake_model")
         private val VERIFIED = booleanPreferencesKey("server_verified")

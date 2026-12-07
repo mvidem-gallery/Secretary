@@ -4,7 +4,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -99,7 +98,7 @@ class RulesRepository @Inject constructor(
 
     override suspend fun load(): RuleSettings = observeSettings().first()
 
-    override fun observeRemoveThreshold(): Flow<Float> = store.data.map { it[THRESHOLD] ?: DEFAULT_THRESHOLD }
+    override fun observeRemoveThreshold(): Flow<Float> = store.data.map { RemoveThresholdPreference.read(it).toFloat() }
 
     override suspend fun setAppMode(packageName: String, mode: AppMode) = ruleDao.upsert(AppRule(packageName, mode))
 
@@ -147,7 +146,7 @@ class RulesRepository @Inject constructor(
     }
 
     override suspend fun setRemoveThreshold(value: Float) {
-        store.edit { it[THRESHOLD] = value.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD) }
+        store.edit { RemoveThresholdPreference.write(it, value) }
     }
 
     override suspend fun setFilterEnabled(enabled: Boolean) {
@@ -167,9 +166,7 @@ class RulesRepository @Inject constructor(
         runCatching { json.decodeFromString(listSerializer, text) }.getOrDefault(emptyList())
 
     companion object {
-        const val DEFAULT_THRESHOLD = 0.85f
-        const val MIN_THRESHOLD = 0.70f
-        const val MAX_THRESHOLD = 0.95f
+        const val DEFAULT_THRESHOLD = RemoveThresholdPreference.DEFAULT.toFloat()
         private const val MINUTES_PER_DAY = 24 * 60
         private const val DEFAULT_QUIET_START = 22 * 60
         private const val DEFAULT_QUIET_END = 7 * 60
@@ -184,6 +181,5 @@ class RulesRepository @Inject constructor(
         private val QUIET_END = intPreferencesKey("quiet_end")
         private val SNOOZE_MIN = intPreferencesKey("remove_snooze_minutes")
         private val FILTER_ON = booleanPreferencesKey("filter_enabled")
-        private val THRESHOLD = floatPreferencesKey("remove_threshold")
     }
 }
