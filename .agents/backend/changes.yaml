@@ -70,3 +70,10 @@ changes:
     prompt: "0001"
     summary: Spec 15 acceptance tests and the fixes they revealed - ProtectedNotifications guard in FilterPipeline (calls, codes, messengers never removed, overrides app mode "Remove"), code pattern anchored to word start and accepts 123-456, channel ids with digits/@ dropped from dataset/export/classify, no server workers without a configured server; 244 unit tests pass
     why_safe: null
+  - id: be-0011
+    class: medium
+    branch: fix/settings-threshold-type
+    status: merged
+    prompt: "0002"
+    summary: Fix the startup ClassCastException - one owner (RemoveThresholdPreference, stored as Double) for remove_threshold, reads accept an older Float; also the DailyCounters KDoc (frontend/C-0001); 248 unit tests pass
+    why_safe: Same key name and public signatures, no schema, contract or UI change; existing Float and Double values are both kept and covered by tests
