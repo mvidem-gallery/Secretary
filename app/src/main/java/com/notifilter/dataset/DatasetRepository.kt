@@ -1,6 +1,7 @@
 package com.notifilter.dataset
 
 import com.notifilter.anonymize.AnonymizedText
+import com.notifilter.anonymize.LayeredAnonymizer
 import com.notifilter.anonymize.SensitiveApps
 import com.notifilter.classify.Action
 import com.notifilter.classify.Decision
@@ -43,7 +44,7 @@ class DatasetRepository @Inject constructor(
             packageName = input.packageName,
             appLabel = input.appLabel,
             category = input.category?.lowercase(),
-            channelId = input.channelId?.lowercase(),
+            channelId = LayeredAnonymizer.safeChannel(input.channelId),
             anonTitle = anon.title,
             anonText = anon.text,
             postedAt = input.postedAt,

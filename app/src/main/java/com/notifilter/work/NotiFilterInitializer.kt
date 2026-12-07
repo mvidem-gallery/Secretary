@@ -45,10 +45,11 @@ class NotiFilterInitializer @Inject constructor(
                 .collect { (enabled, minute) -> runCatching { scheduler.applySummary(enabled, minute) } }
         }
         scope.launch { runCatching { milestone.watch() } }
-        // The server workers are scheduled only while "Використовувати модель" is on.
+        // The server workers are scheduled only while "Використовувати модель" is on and there is a server to call
+        // (the debug fake model switches the first on without the second).
         scope.launch {
             serverSettings.observe()
-                .map { it.serverEnabled to it.sendLabels }
+                .map { (it.serverEnabled && it.configured) to it.sendLabels }
                 .distinctUntilChanged()
                 .collect { (enabled, send) -> runCatching { scheduler.applyServer(enabled, send) } }
         }

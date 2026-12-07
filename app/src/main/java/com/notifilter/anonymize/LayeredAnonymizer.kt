@@ -44,6 +44,12 @@ class LayeredAnonymizer @Inject constructor(
 
         /** Layer 4: at most 3 digits left and no '@'. */
         fun isSafe(s: String): Boolean = s.count { it.isDigit() } <= 3 && '@' !in s
+
+        /**
+         * Channel ids are free text chosen by the app, and some carry a phone number, chat id or address.
+         * Such an id is dropped; an ordinary one is returned lower-cased (contract 10.2).
+         */
+        fun safeChannel(id: String?): String? = id?.lowercase()?.takeIf(::isSafe)
     }
 }
 

@@ -1,6 +1,7 @@
 package com.notifilter.classify
 
 import com.notifilter.anonymize.AnonymizedText
+import com.notifilter.anonymize.LayeredAnonymizer
 import com.notifilter.anonymize.SensitiveApps
 import com.notifilter.data.log.AppLog
 import com.notifilter.data.remote.ClassifyItem
@@ -55,7 +56,7 @@ class RemoteClassifier @Inject constructor(
                 app = input.packageName,
                 appLabel = input.appLabel,
                 category = input.category?.lowercase(),
-                channel = input.channelId?.lowercase(),
+                channel = LayeredAnonymizer.safeChannel(input.channelId),
                 title = anon.title,
                 text = anon.text,
             )

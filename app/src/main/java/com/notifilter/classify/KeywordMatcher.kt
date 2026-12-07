@@ -21,11 +21,17 @@ object KeywordMatcher {
         }
     }
 
-    private val CODE_WORDS = "(код|code|otp|pin|парол|password|verif|підтверд|confirm)"
+    // The word must start a word, so "промокод" and "Shopping" are not read as "код" and "pin".
+    private const val CODE_WORDS =
+        "(?<!\\p{L})(?:код|code|passcode|otp|pin|пінкод|парол|password|verif|підтверд|confirm)"
+
+    /** 4-8 digits, or the "123-456" / "123 456" form. */
+    private const val CODE_NUMBER = "\\b(?:\\d{4,8}|\\d{3}[- ]\\d{3})\\b"
     private val CODE_PATTERN = Regex(
-        "(?i)($CODE_WORDS\\D{0,40}\\b\\d{4,8}\\b|\\b\\d{4,8}\\b\\D{0,40}$CODE_WORDS)",
+        "$CODE_WORDS\\D{0,40}$CODE_NUMBER|$CODE_NUMBER\\D{0,40}$CODE_WORDS",
+        RegexOption.IGNORE_CASE,
     )
 
-    /** A 4-8 digit number next to a "code"-like word, in either order. */
+    /** A code-sized number next to a "code"-like word, in either order. */
     fun looksLikeConfirmationCode(text: String): Boolean = CODE_PATTERN.containsMatchIn(text)
 }

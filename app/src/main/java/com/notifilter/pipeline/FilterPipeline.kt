@@ -4,6 +4,7 @@ import com.notifilter.anonymize.Anonymizer
 import com.notifilter.classify.Action
 import com.notifilter.classify.Classifier
 import com.notifilter.classify.NotificationInput
+import com.notifilter.classify.ProtectedNotifications
 import com.notifilter.classify.RuleSettingsSource
 import com.notifilter.data.AppMode
 import com.notifilter.data.AppStatsDao
@@ -52,7 +53,7 @@ class FilterPipeline @Inject constructor(
         if (!passesPreFilter(input)) return PipelineOutcome.SKIPPED
         return try {
             val anon = anonymizer.anonymize(input)
-            val decision = classifier.classify(input, anon)
+            val decision = ProtectedNotifications.guard(input, classifier.classify(input, anon))
             val settings = settingsSource.load()
             // Filter off: classify and record as usual (the dataset keeps its weak labels), but never act.
             val outcome = if (!settings.filterEnabled) {

@@ -1,5 +1,6 @@
 package com.notifilter.dataset
 
+import com.notifilter.anonymize.LayeredAnonymizer
 import com.notifilter.data.DatasetDao
 import com.notifilter.data.DatasetRecord
 import kotlinx.serialization.EncodeDefault
@@ -41,7 +42,7 @@ data class DatasetRow(
             app = record.packageName,
             appLabel = record.appLabel,
             category = record.category,
-            channel = record.channelId,
+            channel = LayeredAnonymizer.safeChannel(record.channelId),
             title = record.anonTitle,
             text = record.anonText,
             postedAt = record.postedAt,
