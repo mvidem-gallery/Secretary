@@ -18,7 +18,7 @@ data class DayCounts(val kept: Int = 0, val removed: Int = 0, val snoozed: Int =
     val total: Int get() = kept + removed + snoozed
 }
 
-/** Daily counters for Home ("Лишено" = removed + snoozed). SKIPPED outcomes are never counted. */
+/** Daily counters for Home ("Лишено" = kept). SKIPPED outcomes are never counted. */
 interface DailyCounters {
     suspend fun increment(outcome: PipelineOutcome)
 
