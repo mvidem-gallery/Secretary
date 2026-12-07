@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import com.notifilter.data.remote.ServerSettings
 import com.notifilter.data.remote.ServerStatus
 import com.notifilter.ui.settings.CheckOutcome
@@ -26,11 +27,11 @@ class ServerBlockTest {
 
     private fun show(
         state: ServerUiState,
-        debug: Boolean = false,
         onCheck: () -> Unit = {},
         onEnabled: (Boolean) -> Unit = {},
+        onToken: (String) -> Unit = {},
     ) = compose.setContent {
-        NotiFilterTheme { ServerBlock(state, showDebug = debug, onCheck = onCheck, onEnabled = onEnabled) }
+        NotiFilterTheme { ServerBlock(state, onCheck = onCheck, onEnabled = onEnabled, onToken = onToken) }
     }
 
     private val verifiedUntrained = ServerSettings(
@@ -108,14 +109,20 @@ class ServerBlockTest {
     }
 
     @Test
-    fun debugToggleOnlyInDebug() {
-        show(ServerUiState(), debug = true)
-        compose.onNodeWithTag("server_debug_fake").assertIsDisplayed()
+    fun fakeModelToggleLivesOnTheDebugScreen() {
+        show(ServerUiState())
+        compose.onNodeWithTag("server_debug_fake").assertDoesNotExist()
     }
 
     @Test
-    fun noDebugToggleInRelease() {
-        show(ServerUiState(), debug = false)
-        compose.onNodeWithTag("server_debug_fake").assertDoesNotExist()
+    fun tokenIsSavedOnceOnSaveNotPerKeystroke() {
+        val saved = mutableListOf<String>()
+        show(ServerUiState(), onToken = { saved += it })
+        compose.onNodeWithTag("server_token_save").assertIsNotEnabled()
+        compose.onNodeWithTag("server_token").performTextInput("abc")
+        assertEquals(emptyList<String>(), saved)
+        compose.onNodeWithTag("server_token_save").assertIsEnabled().performClick()
+        assertEquals(listOf("abc"), saved)
+        compose.onNodeWithTag("server_token_save").assertIsNotEnabled()
     }
 }

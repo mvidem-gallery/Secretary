@@ -7,6 +7,7 @@
     <string name="server_model_line">Модель %1$s</string>
     <string name="server_untrained_line">Сервер v%1$s · модель не навчена</string>
     <string name="server_token_saved">Токен збережено в зашифрованому вигляді</string>
+    <string name="server_token_save">Зберегти</string>
     <string name="server_token_clear">Видалити токен</string>
     <string name="server_check_warning">Це справжній мережевий запит до вашого сервера.</string>
     <string name="server_check_warning_dialog">Застосунок надішле запит на вказаний сервер (перевірка здоров\'я й статусу моделі). Тексти сповіщень при цьому не відправляються.</string>

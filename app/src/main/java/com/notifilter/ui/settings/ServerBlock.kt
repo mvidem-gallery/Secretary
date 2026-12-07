@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -23,8 +24,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
@@ -140,19 +144,17 @@ private fun statusLine(state: ServerUiState): String {
 
 /**
  * Spec 8.6 "Сервер (ШІ)". Stateless apart from the text drafts: the URL is saved on every change (which also resets the
- * verified status in the settings layer), and the token is only ever written, never read back.
+ * verified status in the settings layer), and the token is saved once (button or focus loss), only ever written, never read back.
  */
 @Composable
 fun ServerBlock(
     state: ServerUiState,
-    showDebug: Boolean,
     onUrl: (String) -> Unit = {},
     onToken: (String) -> Unit = {},
     onCheck: () -> Unit = {},
     onEnabled: (Boolean) -> Unit = {},
     onThreshold: (Float) -> Unit = {},
     onSendLabels: (Boolean) -> Unit = {},
-    onFakeModel: (Boolean) -> Unit = {},
     onOpenAiSees: () -> Unit = {},
 ) {
     val s = state.settings
@@ -181,20 +183,37 @@ fun ServerBlock(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier.fillMaxWidth().testTag("server_url"),
         )
+        // The token is saved once: on "Зберегти" or when the field loses focus, never per keystroke.
+        val saveToken = {
+            if (token.isNotEmpty()) {
+                onToken(token)
+                token = ""
+            }
+        }
+        var tokenFocused by remember { mutableStateOf(false) }
         OutlinedTextField(
             value = token,
-            onValueChange = { token = it; onToken(it) },
+            onValueChange = { token = it },
             singleLine = true,
             label = { Text(stringResource(R.string.set_server_token)) },
             placeholder = { if (s.hasToken) Text("••••••••") },
             supportingText = { if (s.hasToken) Text(stringResource(R.string.server_token_saved)) },
             visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            modifier = Modifier.fillMaxWidth().testTag("server_token"),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { saveToken() }),
+            modifier = Modifier.fillMaxWidth().testTag("server_token").onFocusChanged {
+                if (tokenFocused && !it.isFocused) saveToken()
+                tokenFocused = it.isFocused
+            },
         )
-        if (s.hasToken) {
-            TextButton(onClick = { token = ""; onToken("") }, Modifier.testTag("server_token_clear")) {
-                Text(stringResource(R.string.server_token_clear))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = saveToken, enabled = token.isNotEmpty(), modifier = Modifier.testTag("server_token_save")) {
+                Text(stringResource(R.string.server_token_save))
+            }
+            if (s.hasToken) {
+                TextButton(onClick = { token = ""; onToken("") }, Modifier.testTag("server_token_clear")) {
+                    Text(stringResource(R.string.server_token_clear))
+                }
             }
         }
         OutlinedButton(
@@ -232,16 +251,6 @@ fun ServerBlock(
         )
         OutlinedButton(onClick = onOpenAiSees, Modifier.testTag("server_ai_sees")) {
             Text(stringResource(R.string.set_ai_sees))
-        }
-        if (showDebug) {
-            SwitchRow(
-                title = stringResource(R.string.set_debug_fake),
-                checked = s.useFakeModel,
-                onCheckedChange = onFakeModel,
-                description = stringResource(R.string.set_debug_fake_desc),
-                modifier = Modifier.testTag("server_debug_row"),
-                switchModifier = Modifier.testTag("server_debug_fake"),
-            )
         }
     }
 

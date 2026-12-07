@@ -1,6 +1,7 @@
 package com.notifilter.ui.settings
 
-import android.os.Build
+import com.notifilter.service.reliability.DeviceHint
+import com.notifilter.service.reliability.DeviceHintSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -112,6 +113,8 @@ fun SettingsRoute(
     onOpenAiSees: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
     serverViewModel: ServerViewModel = hiltViewModel(),
+    onOpenDebug: () -> Unit = {},
+    hintViewModel: DeviceHintViewModel = hiltViewModel(),
 ) {
     val server by serverViewModel.state.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -121,7 +124,8 @@ fun SettingsRoute(
         state = state,
         listenerAccess = access.listenerAccess,
         batteryUnrestricted = access.batteryUnrestricted,
-        manufacturer = Build.MANUFACTURER.orEmpty(),
+        deviceHint = hintViewModel.hint,
+        onOpenDebug = if (BuildConfig.DEBUG) onOpenDebug else null,
         onOpenListener = { context.startSafely(listenerSettingsIntent()) },
         onOpenBattery = { context.startSafely(batteryExemptionIntent(context)) },
         onOpenDataset = onOpenDataset,
@@ -132,28 +136,30 @@ fun SettingsRoute(
         serverBlock = {
             ServerBlock(
                 state = server,
-                showDebug = BuildConfig.DEBUG,
                 onUrl = serverViewModel::setUrl,
                 onToken = serverViewModel::setToken,
                 onCheck = serverViewModel::check,
                 onEnabled = serverViewModel::setEnabled,
                 onThreshold = serverViewModel::setThreshold,
                 onSendLabels = serverViewModel::setSendLabels,
-                onFakeModel = serverViewModel::setUseFakeModel,
                 onOpenAiSees = onOpenAiSees,
             )
         },
     )
 }
 
-private val OEM_WITH_HINTS = setOf("xiaomi", "samsung", "huawei")
+@HiltViewModel
+class DeviceHintViewModel @Inject constructor(source: DeviceHintSource) : ViewModel() {
+    val hint: DeviceHint? = source.current()
+}
 
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
     listenerAccess: Boolean,
     batteryUnrestricted: Boolean,
-    manufacturer: String,
+    deviceHint: DeviceHint?,
+    onOpenDebug: (() -> Unit)? = null,
     onOpenListener: () -> Unit,
     onOpenBattery: () -> Unit,
     onOpenDataset: () -> Unit,
@@ -249,12 +255,16 @@ fun SettingsScreen(
                 StatusRow(stringResource(R.string.set_listener), listenerAccess, onOpenListener)
                 StatusRow(stringResource(R.string.set_battery), batteryUnrestricted, onOpenBattery)
                 LabeledValue(stringResource(R.string.set_version), BuildConfig.VERSION_NAME)
-                if (manufacturer.lowercase() in OEM_WITH_HINTS) {
-                    Text(
-                        stringResource(R.string.set_oem_hint, manufacturer),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if (onOpenDebug != null) {
+                    OutlinedButton(onClick = onOpenDebug, modifier = Modifier.testTag("open_debug")) {
+                        Text(stringResource(R.string.set_open_debug))
+                    }
+                }
+            }
+
+            if (deviceHint != null) {
+                SectionCard(deviceHint.title, Modifier.testTag("device_hint")) {
+                    Text(deviceHint.text, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

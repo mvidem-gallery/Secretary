@@ -38,7 +38,10 @@ import com.notifilter.ui.common.ScreenScaffold
 import com.notifilter.ui.common.SectionCard
 import com.notifilter.ui.common.SwitchRow
 import com.notifilter.ui.common.listenerSettingsIntent
-import com.notifilter.ui.common.rememberSystemAccess
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.notifilter.service.reliability.NotificationAccessChecker
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.notifilter.ui.common.startSafely
 import com.notifilter.ui.state.DatasetProgressSource
 import com.notifilter.ui.state.DatasetProgressUi
@@ -68,7 +71,17 @@ class HomeViewModel @Inject constructor(
     progress: DatasetProgressSource,
     private val clock: Clock,
     private val server: ServerSettingsSource,
+    private val accessChecker: NotificationAccessChecker,
 ) : ViewModel() {
+    private val _listenerAccess = MutableStateFlow(true)
+
+    /** Whether notification access is on; re-checked by [refreshAccess] each time Home starts or resumes. */
+    val listenerAccess: StateFlow<Boolean> = _listenerAccess
+
+    fun refreshAccess() {
+        _listenerAccess.value = accessChecker.isEnabled()
+    }
+
     fun setAi(enabled: Boolean) {
         viewModelScope.launch { server.setServerEnabled(enabled) }
     }
@@ -102,11 +115,12 @@ class HomeViewModel @Inject constructor(
 @Composable
 fun HomeRoute(onLabel: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val access by rememberSystemAccess()
+    val listenerAccess by viewModel.listenerAccess.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshAccess() }
     val context = LocalContext.current
     HomeScreen(
         state = state,
-        listenerAccess = access.listenerAccess,
+        listenerAccess = listenerAccess,
         onFixAccess = { context.startSafely(listenerSettingsIntent()) },
         onLabel = onLabel,
         onRestore = viewModel::restore,
