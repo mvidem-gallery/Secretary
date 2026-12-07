@@ -14,7 +14,7 @@ git:
   main_branch: main
   dev_branch: dev
   prompt_merge: no-ff
-  remote: none
+  remote: origin
   autocrlf: "false"
 
 # Overrides the agent frontmatter defaults.
