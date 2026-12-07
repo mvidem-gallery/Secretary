@@ -91,9 +91,9 @@ paths:
 
 # What 'tests pass' means per role. Leave null if the role has no tests yet.
 commands:
-  backend_test: gradlew.bat testDebugUnitTest
-  frontend_test: gradlew.bat assembleDebug lint
-  ops_test: gradlew.bat assembleDebug
+  backend_test: ".\\gradlew.bat testDebugUnitTest"
+  frontend_test: ".\\gradlew.bat assembleDebug lint"
+  ops_test: ".\\gradlew.bat assembleDebug"
   e2e: null
 
 # Review backpressure and auto-promotion thresholds.
