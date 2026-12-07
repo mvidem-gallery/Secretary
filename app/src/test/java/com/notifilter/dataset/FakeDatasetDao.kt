@@ -51,4 +51,8 @@ class FakeDatasetDao(var failInsert: Boolean = false) : DatasetDao {
 
     override fun observeUniqueCount(): Flow<Int> = flowOf(rows.size)
     override fun observeManualCount(): Flow<Int> = flowOf(rows.count { it.manualLabel != null })
+    override fun observeManualCount(label: Int): Flow<Int> = flowOf(rows.count { it.manualLabel == label })
+    override fun observeUnlabeled(): Flow<List<DatasetRecord>> = flowOf(rows.filter { it.manualLabel == null })
+    override suspend fun clearManualLabel(id: String) = update(id) { it.copy(manualLabel = null, labeledAt = null) }
+    override suspend fun getAll(): List<DatasetRecord> = rows.sortedBy { it.postedAt }
 }

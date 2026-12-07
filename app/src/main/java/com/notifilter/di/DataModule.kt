@@ -32,7 +32,17 @@ import com.notifilter.data.repo.ProfileAppsProvider
 import com.notifilter.data.repo.RulesProfileApplier
 import com.notifilter.data.repo.RulesRepository
 import com.notifilter.data.repo.RulesSource
+import com.notifilter.data.repo.AppSettingsRepository
+import com.notifilter.data.repo.SettingsSource
+import com.notifilter.dataset.LabelingRepository
+import com.notifilter.dataset.LabelingSource
+import com.notifilter.notify.AndroidDatasetNotifier
 import com.notifilter.notify.AndroidRestoredNotifier
+import com.notifilter.notify.AndroidSummaryNotifier
+import com.notifilter.notify.DatasetNotifier
+import com.notifilter.notify.SummaryNotifier
+import com.notifilter.work.AndroidWorkManagerHolder
+import com.notifilter.work.WorkManagerHolder
 import com.notifilter.notify.RestoredNotifier
 import com.notifilter.pipeline.OwnPackage
 import dagger.Binds
@@ -110,4 +120,9 @@ abstract class BindingsModule {
     @Binds abstract fun journalSource(impl: JournalRepository): JournalSource
     @Binds abstract fun profileApplier(impl: RulesProfileApplier): ProfileApplier
     @Binds abstract fun restoredNotifier(impl: AndroidRestoredNotifier): RestoredNotifier
+    @Binds abstract fun settingsSource(impl: AppSettingsRepository): SettingsSource
+    @Binds abstract fun labelingSource(impl: LabelingRepository): LabelingSource
+    @Binds abstract fun datasetNotifier(impl: AndroidDatasetNotifier): DatasetNotifier
+    @Binds abstract fun summaryNotifier(impl: AndroidSummaryNotifier): SummaryNotifier
+    @Binds abstract fun workManagerHolder(impl: AndroidWorkManagerHolder): WorkManagerHolder
 }

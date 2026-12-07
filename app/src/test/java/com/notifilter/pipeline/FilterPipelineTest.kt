@@ -38,6 +38,7 @@ class FilterPipelineTest {
         override fun observeAll(): Flow<List<JournalEntry>> = MutableStateFlow(rows.toList())
         override suspend fun getById(id: Long) = rows.firstOrNull { it.id == id }
         override suspend fun deleteOlderThan(before: Long) = 0
+        override suspend fun getSince(since: Long) = rows.filter { it.createdAt >= since }
     }
 
     private class FakeStats : AppStatsDao {

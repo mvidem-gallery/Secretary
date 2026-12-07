@@ -20,6 +20,9 @@ interface JournalDao {
 
     @Query("DELETE FROM journal WHERE createdAt < :before")
     suspend fun deleteOlderThan(before: Long): Int
+
+    @Query("SELECT * FROM journal WHERE createdAt >= :since")
+    suspend fun getSince(since: Long): List<JournalEntry>
 }
 
 @Dao
@@ -117,6 +120,20 @@ interface DatasetDao {
 
     @Query("SELECT COUNT(*) FROM dataset WHERE manualLabel IS NOT NULL")
     fun observeManualCount(): Flow<Int>
+
+    /** Manual labels with this value (1 = important, 0 = noise). */
+    @Query("SELECT COUNT(*) FROM dataset WHERE manualLabel = :label")
+    fun observeManualCount(label: Int): Flow<Int>
+
+    /** Every record without a manual label: the labeling batch (ordered in [com.notifilter.dataset.LabelingQueue]). */
+    @Query("SELECT * FROM dataset WHERE manualLabel IS NULL")
+    fun observeUnlabeled(): Flow<List<DatasetRecord>>
+
+    @Query("UPDATE dataset SET manualLabel = NULL, labeledAt = NULL WHERE id = :id")
+    suspend fun clearManualLabel(id: String): Int
+
+    @Query("SELECT * FROM dataset ORDER BY postedAt, id")
+    suspend fun getAll(): List<DatasetRecord>
 }
 
 suspend fun AppStatsDao.recordPosted(packageName: String, label: String, now: Long) {

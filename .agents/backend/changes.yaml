@@ -28,3 +28,10 @@ changes:
     prompt: "0001"
     summary: Dataset table (Room v1 to v2 migration), dedup, weak labels from onNotificationRemoved, app_stats updates, journal/rules/profile sources (plan step 4); 128 unit tests pass
     why_safe: null
+  - id: be-0005
+    class: big
+    branch: feat/labeling-and-export
+    status: active
+    prompt: "0001"
+    summary: Labeling queue, JSONL export, 350 milestone, notification channels, settings storage and the first three WorkManager workers (plan step 6, backend part); 143 unit tests pass
+    why_safe: null

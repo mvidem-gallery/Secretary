@@ -1,7 +1,5 @@
 package com.notifilter.notify
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import androidx.core.app.NotificationCompat
@@ -30,7 +28,7 @@ class AndroidRestoredNotifier @Inject constructor(
         ensureChannel()
         val launch = context.packageManager.getLaunchIntentForPackage(entry.packageName)
         val builder = NotificationCompat.Builder(context, CHANNEL_RESTORED)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_notifilter)
             .setContentTitle(entry.title)
             .setContentText(entry.text)
             .setSubText(entry.appLabel)
@@ -49,13 +47,10 @@ class AndroidRestoredNotifier @Inject constructor(
         }
     }
 
-    private fun ensureChannel() {
-        val channel = NotificationChannel(CHANNEL_RESTORED, "Повернуті сповіщення", NotificationManager.IMPORTANCE_DEFAULT)
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
-    }
+    private fun ensureChannel() = NotificationChannels.createAll(context)
 
     companion object {
-        const val CHANNEL_RESTORED = "restored"
+        const val CHANNEL_RESTORED = NotificationChannels.RESTORED
         private const val NOTIFICATION_TAG = "restored"
     }
 }

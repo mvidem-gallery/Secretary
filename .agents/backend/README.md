@@ -21,8 +21,9 @@ Writer: backend only.
 - Behaviour labels never replace a rule label; a later behaviour label replaces an earlier one. Click = label 1; swipe under 10 s = label 0; any single swipe also counts in `app_stats.swiped`. Own removals, timeouts and "clear all" store only the reason.
 - The dedup hash puts a NUL between package, title and text (the spec shows plain concatenation).
 - Dataset rows carry local-only `notificationKey` and `lastPostedAt` to match `onNotificationRemoved` to a record; they are not exported.
-- `DatasetProgressSource` is not bound: `UiBindingsModule` still binds the stub. See `requests/0001-ui-bindings.md`.
+- Step 6: `dataset/` has `DatasetProgressTracker`, `LabelingRepository` (+`LabelingQueue` order), `DatasetExporter` (+`DatasetRow`), `MilestoneChecker` (flag set only after the notification was shown). `data/repo/AppSettings.kt` is `SettingsSource` (DataStore). `work/` has the three workers, `BackgroundScheduler`, `NotiFilterInitializer`; workers reach Hilt through an entry point, so no `HiltWorkerFactory`. `notify/` has `NotificationChannels`, own notifiers and `LabelingActionReceiver`.
+- "Прибрати беззвучно" is stored only (no listener API to mute a posted notification).
+- Frontend actions for step 6 are in `requests/0002-step6.md` (initializer call, deep link, receiver in the manifest).
 
 ## Notes for the next run
-- Step 6 (labeling, "350" notification, export) builds on `DatasetDao`, `LabelResolver` and `DatasetRepository.setManualLabel`. `weakLabel == null` marks unsure or snoozed records for batch ordering.
-- Frontend must swap the dataset-progress stub binding (request 0001).
+- Step 7: LabelSyncWorker, ModelStatusWorker, RemoteClassifier. `DatasetRecord.synced` and `DatasetDao.getAll` are the starting points.
