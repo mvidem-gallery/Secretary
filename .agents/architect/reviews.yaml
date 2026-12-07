@@ -1,0 +1,106 @@
+# Writer: Architect only. change_id -> verdict pinned to commit_sha and patch_id.
+approved_contract_sha: e7dbfe89
+reviews:
+  be-0001:
+    verdict: reviewed-ok
+    commit_sha: 5130778a9f9450c30701d2260d8d6da89807885f
+    patch_id: 5b6e9b8c170f769f87dd38007922d6fce6ab12f2
+    notes: OpenAPI matches spec section 10 exactly; no secrets.
+  ops-0001:
+    verdict: reviewed-ok
+    commit_sha: eed28cdf3b7f74936f7d6777a4fbcb655f01279a
+    patch_id: 3f1fddbcdd6848dbdfa66e8443ef3597660f126b
+    notes: Gradle 9.9.3 wrapper with checksum, AGP 9.1.1, catalog per spec, gitignore covers specs and secrets; no secrets.
+  be-0002:
+    verdict: reviewed-ok
+    commit_sha: 9cdcbfbbcd6a9227d315ff686053ab907316eb02
+    patch_id: 57800ad94309315f35e41fd15ee1599ff3974be7
+    notes: Rules 1-10 in spec 5.2 order, any failure keeps, journal-before-act deviation accepted; unit tests must pass before landing (JDK blocker); no secrets.
+  fe-0001:
+    verdict: reviewed-ok
+    commit_sha: 66d974e562c1b54551f66dd64177a5ae975acec3
+    patch_id: c5d9e0d4dd7cf65cc6039bd327baadc2d87e6602
+    notes: Manifest per brief (listener service protected by BIND permission, allowBackup=false), Hilt app, nav host with six placeholders; lint MissingClass resolved by be-0002 landing next; no secrets.
+  be-0003:
+    verdict: reviewed-ok
+    commit_sha: 0d9ab7eed2e11ed2c3978b5b153091f9afd0bddb
+    patch_id: 932af93d63b50285e02e37ce89ab16e8c6fe0f60
+    notes: Spec 6 layers in order, isSafe sets unsafe, 55 anonymizer tests with invented data; names layer skipped on lookup failure; watch contact lookup cost per notification (<50 ms budget). No secrets.
+  fe-0002:
+    verdict: reviewed-ok
+    commit_sha: 638555892063a8a30d6a51d49adb3a1dc023fc70
+    patch_id: 5d0871c4fe564ab2a35a92e8984205583839750e
+    notes: Screens per spec 8.1-8.4/8.6, server block disabled, dataset placeholder; READ_CONTACTS and battery-exemption permissions per 8.1; Backend needs filed in requests/0001. Compose tests compile only (no device). No secrets.
+  be-0004:
+    verdict: reviewed-ok
+    commit_sha: f74180a093ae2893a79881cb88084e70d448209e
+    patch_id: 94ae389922b25358056424a83c0830f678acb027
+    notes: Dataset v2 with tested migration, sha256 dedup on anonymized text, confident-rule and behaviour weak labels, sensitive/unsafe flags; UI sources in backend packages (Frontend adopts per backend/requests/0001); contract unchanged. No secrets.
+  fe-0003:
+    verdict: reviewed-ok
+    commit_sha: 9c87325633e3df43ad71445a548d81e5dde1f50c
+    patch_id: bb997d7578da3d497d34daf9a058dd49e0030324
+    notes: ui/** only; ViewModels on JournalSource/RulesSource/ProfileApplier, real dataset progress, journal actions enabled; monochrome stat icon added. No secrets.
+  be-0005:
+    verdict: reviewed-ok
+    commit_sha: b264fabe136316e7b1759911cf0a010f4c82e762
+    patch_id: 7fe8e94afba99227ce0349ce502c106c6e92b4e2
+    notes: Export rows match contract DatasetRow field for field; sensitive/unsafe off by default; doubtful-first queue; once-only milestone; three workers per spec 9. Silent remove stored only (platform limit). No secrets.
+  fe-0004:
+    verdict: reviewed-ok
+    commit_sha: 91758de79ff3a379c7cc60821dee73a8300978f2
+    patch_id: 8f9d8a26089252ef9ed5cdff44f5d30ce2db96de
+    notes: Labeling, dataset, records, export (SAF + share via non-exported FileProvider on cache/exports), deep link, settings wiring. Delete/clear disabled pending Backend (frontend/requests/0002). No secrets.
+  be-0006:
+    verdict: reviewed-ok
+    commit_sha: b47af0eecce63f043e2eed1bc7ae0613cdedbab0
+    patch_id: d3c97bed7e405fabe8f63fe46a34ec0af7b262a9
+    notes: ServerApi/DTOs per contract; token AES-256-GCM with non-exportable Keystore key; no client built while disabled; RemoteClassifier 800 ms with KEEP fallback; sync excludes sensitive/unsafe; AppLog drops content in release; dataset delete/clear. No secrets.
+  fe-0005:
+    verdict: reviewed-ok
+    commit_sha: e83224d30b2528bb6446f921a68869e0d5a29bb5
+    patch_id: b29bedbda550976b17d5f741173baab8e4449372
+    notes: Server block per 8.6 (token write-only, masked; switch gated), debug-only fake toggle, Що бачить ШІ, delete/clear enabled. Nit: token is saved on every keystroke (encrypted each time); fold into step 8 polish. Cleartext HTTP left to the human (QUESTION-0003). No secrets.
+  be-0007:
+    verdict: reviewed-flagged
+    commit_sha: 12cb12b17f98593c71153b90dd6e78e06d961d15
+    patch_id: c8deb9632409b817f4099e7fddbe6e5b70ef03b6
+    notes: Logic OK (debug identity gated by BuildConfig.DEBUG and channel debug; synthetic rows removable). Flagged only for line endings - Daos.kt, DataModule.kt, NotiFilterListenerService.kt, FakeDatasetDao.kt rewritten LF to CRLF; restore LF and resubmit as be-0008.
+  be-0008:
+    verdict: reviewed-ok
+    commit_sha: 3a145f2c93f36a54268a5016cf9d4a7aaedf3986
+    patch_id: 4228a4ea487e788a94794605e0704aba4151ac4c
+    notes: be-0007 with LF restored (+680/-2, only real lines). Debug tools gated by BuildConfig.DEBUG, access checker, OEM hints, spec-15 tests; assembleRelease compiles. No secrets.
+  fe-0006:
+    verdict: reviewed-ok
+    commit_sha: 454f6f144f44b32d7df0c6c21e8a2e88fe1197cb
+    patch_id: dfa7db467f41caad492d0fc838420981d3acf5ab
+    notes: Debug screen (debug only), access banner on resume, OEM hints, token saved once, journal restore test. Gap left: filter on/off switch and "Лишено" counter need Backend sources (next). No secrets.
+  be-0009:
+    verdict: reviewed-ok
+    commit_sha: 7f3e3048c49d4fd67c3741d959ab65afb9ae4a3d
+    patch_id: 179cdc8e5d2cf1d1b3bd67b37b4f19b682cf1698
+    notes: filterEnabled (off = classify and record, never act, no journal); daily kept/removed/snoozed counters best effort. No secrets.
+  be-0010:
+    verdict: reviewed-ok
+    commit_sha: dc9e2c36b39d49cc1993d69a05589b0375f0ad4f
+    patch_id: 83c505e294f995cb5babe57bd6b266b117bbe0cf
+    notes: Spec 15 acceptance tests; ProtectedNotifications guard (calls/codes/messengers never removed, per spec), code regex word boundary, unsafe channel ids dropped, server workers need a configured server. No secrets.
+  ops-0002:
+    verdict: reviewed-ok
+    commit_sha: 9d26d46acbd88f4fd7a28cdc3cfd37a3e323440a
+    patch_id: 520cf35a39ffe5034adeecc651d158e31a2cca04
+    notes: Release minified, debug-signed (no keystore in git); serverEnabled stays off by default. R8 runtime unverified on device. Emoji2 initializer startup font request goes to Frontend.
+  fe-0008:
+    verdict: reviewed-ok
+    commit_sha: b2d15af3d039fd0008d9af6ddc465dc98efcd7c9
+    patch_id: a9d07eef43a0801601edd89714a7aafdb9d95b8b
+    notes: network_security_config allows cleartext only under ts.net (QUESTION-0003 MagicDNS); URL hint via OkHttp parsing. No secrets.
+  fe-0007:
+    verdict: reviewed-ok
+    commit_sha: 0e6829b
+    notes: Home filter switch bound to RulesSource, daily counters, off state explained, Compose tests. Reviewed after landing.
+  fe-0009:
+    verdict: reviewed-ok
+    commit_sha: ac4c928
+    notes: emoji2 startup initializer removed (no startup network), launcher queries, Rules screen names never-removed apps. Reviewed after landing.

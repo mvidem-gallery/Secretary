@@ -1,0 +1,29 @@
+{
+  "messengers": [
+    "org.telegram.messenger",
+    "org.telegram.messenger.web",
+    "org.thoughtcrime.securesms",
+    "com.whatsapp",
+    "com.whatsapp.w4b",
+    "com.viber.voip",
+    "com.facebook.orca",
+    "com.discord",
+    "com.skype.raider",
+    "com.google.android.apps.messaging",
+    "com.samsung.android.messaging"
+  ],
+  "noisy": [
+    "com.instagram.android",
+    "com.facebook.katana",
+    "com.zhiliaoapp.musically",
+    "com.ss.android.ugc.trill",
+    "com.twitter.android",
+    "com.vkontakte.android",
+    "com.pinterest",
+    "com.aliexpress.buyer",
+    "com.olx.ua",
+    "ua.com.rozetka.shop",
+    "com.temu",
+    "com.einnovation.temu"
+  ]
+}

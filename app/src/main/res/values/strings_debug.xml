@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_debug">Налагодження</string>
+    <string name="set_open_debug">Налагодження (лише debug)</string>
+    <string name="debug_post">Згенерувати тестові сповіщення</string>
+    <string name="debug_post_desc">Надсилає 10 тестових сповіщень. Потрібен увімкнений доступ до сповіщень. Видалені з\'являться в журналі як «Тест: …».</string>
+    <string name="debug_posted">Показано сповіщень: %1$d</string>
+    <string name="debug_post_denied">Сповіщення вимкнені: дозвольте їх і спробуйте ще раз.</string>
+    <string name="debug_counter">Встановити лічильник 349</string>
+    <string name="debug_counter_desc">Додає синтетичні записи, щоб наступне унікальне сповіщення викликало «350». Після цього надішліть ще одне тестове сповіщення.</string>
+    <string name="debug_counter_done">Лічильник: %1$d (додано %2$d). Надішліть ще одне тестове сповіщення.</string>
+    <string name="debug_counter_too_many">Уже є %1$d справжніх записів: лічильник не змінено.</string>
+    <string name="debug_counter_unavailable">Недоступно в цій збірці.</string>
+    <string name="debug_remove">Прибрати тестові записи</string>
+    <string name="debug_removed">Прибрано записів: %1$d</string>
+</resources>

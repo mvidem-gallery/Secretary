@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- labeling (spec 7.4) -->
+    <string name="title_labeling">Розмітка</string>
+    <string name="label_progress">%1$d / %2$d</string>
+    <string name="label_important">Важливо</string>
+    <string name="label_noise">Шум</string>
+    <string name="label_skip">Пропустити</string>
+    <string name="label_undo">Скасувати останнє</string>
+    <string name="label_hint">Свайп вправо: важливо, вліво: шум</string>
+    <string name="label_doubtful">Сумнівне</string>
+    <string name="label_rule_keep">Правило: лишити</string>
+    <string name="label_rule_remove">Правило: прибрати</string>
+    <string name="label_rule_snooze">Правило: відкласти</string>
+    <string name="label_rule_reason">%1$s · %2$s</string>
+    <string name="label_done_title">Готово</string>
+    <string name="label_done_stats">Важливо: %1$d · Шум: %2$d</string>
+    <string name="label_done_server">Коли сервер буде підключено, модель навчиться на цих даних.</string>
+    <string name="label_export">Експортувати датасет</string>
+    <string name="label_next_batch">Розмітити ще</string>
+    <string name="label_empty">Немає записів для розмітки. Нові з\'являться, коли надійдуть сповіщення.</string>
+
+    <!-- dataset screen (spec 8.5) -->
+    <string name="dataset_stats_title">Статистика</string>
+    <string name="dataset_stat_collected">Зібрано</string>
+    <string name="dataset_stat_unique">Унікальних</string>
+    <string name="dataset_stat_manual">Розмічено вручну</string>
+    <string name="dataset_stat_important_noise">Важливо / шум</string>
+    <string name="dataset_stat_sensitive">Чутливих</string>
+    <string name="dataset_stat_unsafe">Unsafe</string>
+    <string name="dataset_label_action">Розмітити</string>
+    <string name="dataset_browse">Переглянути записи</string>
+    <string name="dataset_export">Експортувати</string>
+    <string name="dataset_clear">Очистити датасет</string>
+    <string name="dataset_clear_title">Очистити датасет?</string>
+    <string name="dataset_clear_body">Усі зібрані записи й мітки буде видалено. Це не можна скасувати.</string>
+    <string name="dataset_clear_confirm">Очистити</string>
+    <string name="dataset_cancel">Скасувати</string>
+    <string name="dataset_sync_title">Синхронізація з сервером</string>
+    <string name="dataset_sync_settings">Налаштування сервера</string>
+
+    <!-- records -->
+    <string name="title_records">Записи датасету</string>
+    <string name="records_empty">Записів немає.</string>
+    <string name="records_label_important">Мітка: важливо</string>
+    <string name="records_label_noise">Мітка: шум</string>
+    <string name="records_label_none">Без ручної мітки</string>
+    <string name="records_delete">Видалити</string>
+
+    <!-- export (spec 7.5) -->
+    <string name="title_export">Експорт датасету</string>
+    <string name="export_manual_only">Лише розмічені вручну</string>
+    <string name="export_include_sensitive">Включити чутливі</string>
+    <string name="export_include_unsafe">Включити unsafe</string>
+    <string name="export_warn_sensitive">Чутливі записи з банків, SMS, телефону й застосунків у режимі «Завжди». Вони потраплять у файл.</string>
+    <string name="export_warn_unsafe">Unsafe: у тексті лишилися дані, які анонімізація не змогла надійно сховати. Перегляньте їх перед відправкою.</string>
+    <string name="export_count">Рядків у файлі: %1$d</string>
+    <string name="export_preview_title">Попередній перегляд (до 5 випадкових записів)</string>
+    <string name="export_preview_empty">За цими опціями записів немає.</string>
+    <string name="export_preview_row">%1$s · %2$s: %3$s</string>
+    <string name="export_label_important">важливо</string>
+    <string name="export_label_noise">шум</string>
+    <string name="export_save">Зберегти файл</string>
+    <string name="export_share">Поділитися</string>
+    <string name="export_saved">Збережено рядків: %1$d</string>
+    <string name="export_failed">Не вдалося записати файл</string>
+
+    <!-- settings additions (spec 8.6) -->
+    <string name="set_action_remove_silently_hint">Android не дає приглушити вже показане сповіщення: воно прибирається одразу.</string>
+    <string name="set_snooze_minutes">%1$d хв</string>
+    <string name="set_summary_time">Час підсумку</string>
+    <string name="set_ok">Гаразд</string>
+</resources>
