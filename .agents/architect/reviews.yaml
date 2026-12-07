@@ -56,3 +56,8 @@ reviews:
     commit_sha: b47af0eecce63f043e2eed1bc7ae0613cdedbab0
     patch_id: d3c97bed7e405fabe8f63fe46a34ec0af7b262a9
     notes: ServerApi/DTOs per contract; token AES-256-GCM with non-exportable Keystore key; no client built while disabled; RemoteClassifier 800 ms with KEEP fallback; sync excludes sensitive/unsafe; AppLog drops content in release; dataset delete/clear. No secrets.
+  fe-0005:
+    verdict: reviewed-ok
+    commit_sha: e83224d30b2528bb6446f921a68869e0d5a29bb5
+    patch_id: b29bedbda550976b17d5f741173baab8e4449372
+    notes: Server block per 8.6 (token write-only, masked; switch gated), debug-only fake toggle, Що бачить ШІ, delete/clear enabled. Nit: token is saved on every keystroke (encrypted each time); fold into step 8 polish. Cleartext HTTP left to the human (QUESTION-0003). No secrets.
