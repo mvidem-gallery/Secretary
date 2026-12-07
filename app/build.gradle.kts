@@ -20,7 +20,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Server layer is written but off in the prototype (spec: serverEnabled = false).
+        // Server layer is written but off in the prototype. No code reads this field: the gate is the
+        // runtime setting `serverEnabled` (data/remote/ServerSettings.kt), which defaults to false.
         buildConfigField("boolean", "SERVER_ENABLED", "false")
     }
 
@@ -29,7 +30,9 @@ android {
             isMinifyEnabled = false
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            // Prototype: signed with the local debug key so the APK installs. No keystore lives in git.
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

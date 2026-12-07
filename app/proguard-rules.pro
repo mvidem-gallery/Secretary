@@ -1,4 +1,5 @@
-# Release minification is off for the prototype. Rules below are ready for when it is enabled.
+# Rules for the minified release build. Hilt, Room, WorkManager, Retrofit and OkHttp are expected to bring
+# their own consumer rules, so only app-specific keeps are listed here.
 
 # kotlinx.serialization: keep generated serializers of the shared-contract DTOs.
 -keepattributes *Annotation*, InnerClasses
