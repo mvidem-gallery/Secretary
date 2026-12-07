@@ -41,3 +41,8 @@ reviews:
     commit_sha: 9c87325633e3df43ad71445a548d81e5dde1f50c
     patch_id: bb997d7578da3d497d34daf9a058dd49e0030324
     notes: ui/** only; ViewModels on JournalSource/RulesSource/ProfileApplier, real dataset progress, journal actions enabled; monochrome stat icon added. No secrets.
+  be-0005:
+    verdict: reviewed-ok
+    commit_sha: b264fabe136316e7b1759911cf0a010f4c82e762
+    patch_id: 7fe8e94afba99227ce0349ce502c106c6e92b4e2
+    notes: Export rows match contract DatasetRow field for field; sensitive/unsafe off by default; doubtful-first queue; once-only milestone; three workers per spec 9. Silent remove stored only (platform limit). No secrets.
