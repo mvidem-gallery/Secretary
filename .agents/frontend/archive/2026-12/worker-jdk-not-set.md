@@ -1,6 +1,9 @@
 # This frontend run was started on JDK 27, so the build cannot run
 
-Status: open
+Status: closed
+
+Closed by run 2026-12-07T09-17-25-frontend-e4be: `assembleDebug lint compileDebugAndroidTestKotlin` passed,
+although `JAVA_HOME` in the shell still pointed to JDK 27. The cause of the change was not checked.
 
 Run 2026-12-07T09-14-00-frontend-84ae has `JAVA_HOME` set to JDK 27. `assembleDebug lint
 compileDebugAndroidTestKotlin` fails at `:app:androidJdkImage` (`jlink`) before any Kotlin is compiled.

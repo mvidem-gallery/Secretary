@@ -44,7 +44,7 @@
     <string name="profile_messengers_desc">Лишає месенджери, дзвінки й коди, решту прибирає.</string>
 
     <!-- home -->
-    <string name="home_filter_enabled">Фільтр увімкнено</string>
+    <string name="home_filter_switch">Фільтрувати сповіщення</string>
     <string name="home_filter_title">Фільтр</string>
     <string name="home_filter_off_title">Фільтр вимкнено</string>
     <string name="home_filter_off_hint">Сповіщення й далі класифікуються та записуються, але нічого не прибирається й не відкладається.</string>

@@ -164,7 +164,7 @@ fun HomeScreen(
             val filterTitle = if (state.filterEnabled) R.string.home_filter_title else R.string.home_filter_off_title
             SectionCard(stringResource(filterTitle)) {
                 SwitchRow(
-                    title = stringResource(R.string.home_filter_enabled),
+                    title = stringResource(R.string.home_filter_switch),
                     checked = state.filterEnabled,
                     onCheckedChange = onSetFilterEnabled,
                     description = if (state.filterEnabled) null else stringResource(R.string.home_filter_off_hint),

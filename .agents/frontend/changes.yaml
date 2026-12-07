@@ -46,7 +46,7 @@ changes:
   - id: fe-0007
     class: medium
     branch: feat/home-switch
-    status: active
+    status: merged
     prompt: "0001"
     summary: Bind the Home filter switch to RulesSource, show today's counters from DailyCounters and say clearly when the filter is off
-    why_safe: Home UI, strings and its Compose test only, over existing Backend interfaces. NOT yet built, linted or test-compiled (JDK, see questions/draft-worker-jdk-not-set.md).
+    why_safe: Home UI, strings and its Compose test only, over existing Backend interfaces. assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device.

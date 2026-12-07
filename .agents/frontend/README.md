@@ -12,6 +12,5 @@ Writer: frontend only.
 - Home «Лишено» shows `DayCounts.kept` (spec 8.2 lists it beside «Прибрано» and «Відкладено»); see corrections C-0001.
 
 ## Notes for the next run
-- fe-0007 (feat/home-switch) is committed but never built or linted. With a working JAVA_HOME (questions/draft-worker-jdk-not-set.md): run `assembleDebug lint compileDebugAndroidTestKotlin`, set it merged, land.
 - Compose tests (androidTest) compile only; never run on a device.
 - Open question: cleartext http:// for local servers (questions/draft-cleartext-http.md); manifest untouched.
