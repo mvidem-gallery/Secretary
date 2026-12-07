@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -28,6 +29,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.notifilter.R
+import com.notifilter.data.remote.ServerSettingsSource
 import com.notifilter.data.repo.JournalSource
 import kotlinx.coroutines.launch
 import com.notifilter.data.JournalEntry
@@ -54,6 +56,10 @@ data class HomeUiState(
     val snoozedToday: Int = 0,
     val progress: DatasetProgressUi = DatasetProgressUi(0),
     val recentRemoved: List<JournalEntry> = emptyList(),
+    /** "Використовувати модель" is on: the mode card shows "Правила + ШІ". */
+    val aiEnabled: Boolean = false,
+    /** The model may be switched on (connection verified and trained); otherwise the card shows the hint. */
+    val aiAvailable: Boolean = false,
 )
 
 @HiltViewModel
@@ -61,7 +67,12 @@ class HomeViewModel @Inject constructor(
     private val journal: JournalSource,
     progress: DatasetProgressSource,
     private val clock: Clock,
+    private val server: ServerSettingsSource,
 ) : ViewModel() {
+    fun setAi(enabled: Boolean) {
+        viewModelScope.launch { server.setServerEnabled(enabled) }
+    }
+
     fun restore(id: Long) {
         viewModelScope.launch { journal.restore(id) }
     }
@@ -70,7 +81,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { journal.markImportant(id) }
     }
 
-    val state: StateFlow<HomeUiState> = combine(journal.observe(), progress.observe()) { entries, prog ->
+    val state: StateFlow<HomeUiState> = combine(journal.observe(), progress.observe(), server.observe()) { entries, prog, srv ->
         val dayStart = Instant.now(clock).atZone(clock.zone).toLocalDate().atStartOfDay(clock.zone).toInstant().toEpochMilli()
         val today = entries.filter { it.postedAt >= dayStart }
         HomeUiState(
@@ -78,6 +89,8 @@ class HomeViewModel @Inject constructor(
             snoozedToday = today.count { it.action == Action.SNOOZE },
             progress = prog,
             recentRemoved = entries.filter { it.action == Action.REMOVE }.take(RECENT_LIMIT),
+            aiEnabled = srv.serverEnabled,
+            aiAvailable = srv.canEnable,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
@@ -98,6 +111,7 @@ fun HomeRoute(onLabel: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
         onLabel = onLabel,
         onRestore = viewModel::restore,
         onWasImportant = viewModel::markImportant,
+        onSetAi = viewModel::setAi,
     )
 }
 
@@ -109,6 +123,7 @@ fun HomeScreen(
     onLabel: () -> Unit,
     onRestore: (Long) -> Unit = {},
     onWasImportant: (Long) -> Unit = {},
+    onSetAi: (Boolean) -> Unit = {},
 ) {
     ScreenScaffold(stringResource(R.string.title_home)) { padding ->
         Column(
@@ -136,13 +151,27 @@ fun HomeScreen(
 
             TrainingCard(state.progress, onLabel)
 
-            SectionCard(stringResource(R.string.home_mode_title)) {
-                Text(stringResource(R.string.home_mode_rules), style = MaterialTheme.typography.bodyLarge)
-                SwitchRow(
-                    title = stringResource(R.string.home_mode_rules_ai),
-                    checked = false,
-                    onCheckedChange = null,
-                    description = stringResource(R.string.home_mode_ai_hint),
+            SectionCard(stringResource(R.string.home_mode_title), Modifier.testTag("mode_card")) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = !state.aiEnabled,
+                        onClick = { onSetAi(false) },
+                        label = { Text(stringResource(R.string.home_mode_rules)) },
+                        modifier = Modifier.testTag("mode_rules"),
+                    )
+                    FilterChip(
+                        selected = state.aiEnabled,
+                        onClick = { onSetAi(true) },
+                        enabled = state.aiEnabled || state.aiAvailable,
+                        label = { Text(stringResource(R.string.home_mode_rules_ai)) },
+                        modifier = Modifier.testTag("mode_rules_ai"),
+                    )
+                }
+                Text(
+                    stringResource(if (state.aiEnabled) R.string.home_mode_ai_on else R.string.home_mode_ai_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("mode_hint"),
                 )
             }
 

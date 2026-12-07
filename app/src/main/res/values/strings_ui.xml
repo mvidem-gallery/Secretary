@@ -12,7 +12,6 @@
     <string name="unavailable_hint">Поки недоступно</string>
     <string name="status_granted">Надано</string>
     <string name="status_not_granted">Не надано</string>
-    <string name="model_not_trained">Модель ще не навчена</string>
     <string name="server_not_connected">Сервер не підключено</string>
     <string name="nav_home">Головна</string>
     <string name="nav_journal">Журнал</string>

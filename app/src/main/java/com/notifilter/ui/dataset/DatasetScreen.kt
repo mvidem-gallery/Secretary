@@ -28,7 +28,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.notifilter.R
 import com.notifilter.data.DatasetRecord
+import com.notifilter.data.remote.ServerSettings
+import com.notifilter.data.remote.ServerSettingsSource
 import com.notifilter.dataset.DatasetProgressTracker
+import com.notifilter.dataset.LabelResolver
+import kotlinx.coroutines.flow.combine
 import com.notifilter.ui.common.LabeledValue
 import com.notifilter.ui.common.ScreenScaffold
 import com.notifilter.ui.common.SectionCard
@@ -63,10 +67,32 @@ data class DatasetStats(
     }
 }
 
+/** Real state of the "Синхронізація з сервером" block: [pending] labeled rows still to send, [synced] already sent. */
+data class DatasetSync(
+    val connected: Boolean = false,
+    val sendLabels: Boolean = false,
+    val synced: Int = 0,
+    val pending: Int = 0,
+) {
+    companion object {
+        fun of(records: List<DatasetRecord>, server: ServerSettings): DatasetSync {
+            // Same rule as the upload: only labeled rows that are neither sensitive nor unsafe are ever sent.
+            val sendable = records.filter { !it.sensitive && !it.unsafe && LabelResolver.resolve(it) != null }
+            return DatasetSync(
+                connected = server.serverEnabled,
+                sendLabels = server.sendLabels,
+                synced = sendable.count { it.synced },
+                pending = sendable.count { !it.synced },
+            )
+        }
+    }
+}
+
 data class DatasetUiState(
     val stats: DatasetStats = DatasetStats(),
     val records: List<DatasetRecord> = emptyList(),
     val canDelete: Boolean = false,
+    val sync: DatasetSync = DatasetSync(),
 )
 
 /** Shared by the dataset screen and the record list: both reload when the dataset or the labels change. */
@@ -74,17 +100,19 @@ data class DatasetUiState(
 class DatasetViewModel @Inject constructor(
     tracker: DatasetProgressTracker,
     private val source: DatasetBrowseSource,
+    private val server: ServerSettingsSource,
 ) : ViewModel() {
     private val _state = MutableStateFlow(DatasetUiState(canDelete = source.canDelete))
     val state: StateFlow<DatasetUiState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launch { tracker.observe().collect { reload() } }
+        viewModelScope.launch { combine(tracker.observe(), server.observe()) { _, s -> s }.collect { reload(it) } }
     }
 
-    private suspend fun reload() {
+    private suspend fun reload(settings: ServerSettings? = null) {
         val records = source.records()
-        _state.value = DatasetUiState(DatasetStats.of(records), records, source.canDelete)
+        val s = settings ?: server.current()
+        _state.value = DatasetUiState(DatasetStats.of(records), records, source.canDelete, DatasetSync.of(records, s))
     }
 
     fun setLabel(id: String, important: Boolean) {
@@ -147,16 +175,15 @@ fun DatasetScreen(
                 Modifier.fillMaxWidth().testTag("btn_clear"),
                 enabled = state.canDelete,
             ) { Text(stringResource(R.string.dataset_clear)) }
-            if (!state.canDelete) {
-                Text(
-                    stringResource(R.string.dataset_delete_unavailable),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
 
-            SectionCard(stringResource(R.string.dataset_sync_title)) {
-                LabeledValue(stringResource(R.string.dataset_sync_title), stringResource(R.string.dataset_sync_status))
+            SectionCard(stringResource(R.string.dataset_sync_title), Modifier.testTag("dataset_sync")) {
+                val sync = state.sync
+                val status = when {
+                    !sync.connected -> stringResource(R.string.dataset_sync_off)
+                    !sync.sendLabels -> stringResource(R.string.dataset_sync_labels_off)
+                    else -> stringResource(R.string.dataset_sync_progress, sync.synced, sync.synced + sync.pending)
+                }
+                Text(status, Modifier.testTag("dataset_sync_status"), style = MaterialTheme.typography.bodyLarge)
                 OutlinedButton(onClick = onServerSettings) { Text(stringResource(R.string.dataset_sync_settings)) }
             }
         }

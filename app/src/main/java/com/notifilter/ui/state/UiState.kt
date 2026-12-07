@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import com.notifilter.data.DatasetDao
 import com.notifilter.data.DatasetRecord
+import com.notifilter.dataset.DatasetAdmin
 import com.notifilter.dataset.DatasetRepository
 import com.notifilter.dataset.RoomDatasetProgressSource
 import java.time.Clock
@@ -72,8 +73,7 @@ fun interface DatasetProgressSource {
 
 /**
  * What the dataset screen and the record list need beyond Backend's labeling and export sources (spec 8.5).
- * Listing and relabeling use the existing dataset package; deleting needs Backend (see
- * .agents/frontend/requests/0002-dataset-delete.md), until then [canDelete] is false and the UI disables it.
+ * Listing and relabeling use the existing dataset package; delete and clear go through Backend's [DatasetAdmin].
  */
 interface DatasetBrowseSource {
     suspend fun records(): List<DatasetRecord>
@@ -86,13 +86,14 @@ interface DatasetBrowseSource {
 class DaoDatasetBrowseSource @Inject constructor(
     private val dao: DatasetDao,
     private val dataset: DatasetRepository,
+    private val admin: DatasetAdmin,
     private val clock: Clock,
 ) : DatasetBrowseSource {
     override suspend fun records(): List<DatasetRecord> = dao.getAll().sortedByDescending { it.postedAt }
     override suspend fun setLabel(id: String, important: Boolean): Boolean = dataset.setManualLabel(id, important, clock.millis())
-    override val canDelete: Boolean = false
-    override suspend fun delete(id: String): Boolean = false
-    override suspend fun clear(): Boolean = false
+    override val canDelete: Boolean = true
+    override suspend fun delete(id: String): Boolean = admin.delete(id)
+    override suspend fun clear(): Boolean = admin.clear()
 }
 
 @Module

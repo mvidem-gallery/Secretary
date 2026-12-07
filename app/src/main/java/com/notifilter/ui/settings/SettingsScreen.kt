@@ -23,8 +23,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -109,7 +107,13 @@ class SettingsViewModel @Inject constructor(
 }
 
 @Composable
-fun SettingsRoute(onOpenDataset: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsRoute(
+    onOpenDataset: () -> Unit,
+    onOpenAiSees: () -> Unit,
+    viewModel: SettingsViewModel = hiltViewModel(),
+    serverViewModel: ServerViewModel = hiltViewModel(),
+) {
+    val server by serverViewModel.state.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val access by rememberSystemAccess()
     val context = LocalContext.current
@@ -125,6 +129,20 @@ fun SettingsRoute(onOpenDataset: () -> Unit, viewModel: SettingsViewModel = hilt
         onSnooze = viewModel::snooze,
         onSummary = viewModel::setSummary,
         onRetention = viewModel::setRetention,
+        serverBlock = {
+            ServerBlock(
+                state = server,
+                showDebug = BuildConfig.DEBUG,
+                onUrl = serverViewModel::setUrl,
+                onToken = serverViewModel::setToken,
+                onCheck = serverViewModel::check,
+                onEnabled = serverViewModel::setEnabled,
+                onThreshold = serverViewModel::setThreshold,
+                onSendLabels = serverViewModel::setSendLabels,
+                onFakeModel = serverViewModel::setUseFakeModel,
+                onOpenAiSees = onOpenAiSees,
+            )
+        },
     )
 }
 
@@ -143,6 +161,7 @@ fun SettingsScreen(
     onSnooze: (minutes: Int) -> Unit = {},
     onSummary: (enabled: Boolean, minute: Int) -> Unit = { _, _ -> },
     onRetention: (days: Int) -> Unit = {},
+    serverBlock: @Composable () -> Unit = {},
 ) {
     var pickTime by remember { mutableStateOf(false) }
     ScreenScaffold(stringResource(R.string.title_settings)) { padding ->
@@ -220,7 +239,7 @@ fun SettingsScreen(
                 Text(stringResource(R.string.set_sensitive_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
-            ServerBlock()
+            serverBlock()
 
             SectionCard(stringResource(R.string.set_dataset)) {
                 OutlinedButton(onClick = onOpenDataset) { Text(stringResource(R.string.title_dataset)) }
@@ -260,38 +279,6 @@ private fun SummaryTimeDialog(initialMinute: Int, onDismiss: () -> Unit, onConfi
         confirmButton = { TextButton(onClick = { onConfirm(picker.hour * 60 + picker.minute) }) { Text(stringResource(R.string.set_ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.dataset_cancel)) } },
     )
-}
-
-/** Spec 8.6 "Сервер (ШІ)": every control is present and disabled until the server layer is connected (plan step 7). */
-@Composable
-private fun ServerBlock() {
-    SectionCard(stringResource(R.string.set_server)) {
-        Text(
-            stringResource(R.string.server_not_connected) + " · " + stringResource(R.string.model_not_trained),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-            value = "", onValueChange = {}, enabled = false, singleLine = true,
-            label = { Text(stringResource(R.string.set_server_url)) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = "", onValueChange = {}, enabled = false, singleLine = true,
-            label = { Text(stringResource(R.string.set_server_token)) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedButton(onClick = {}, enabled = false) { Text(stringResource(R.string.set_server_test)) }
-        SwitchRow(
-            title = stringResource(R.string.set_server_use_model),
-            checked = false,
-            onCheckedChange = null,
-            description = stringResource(R.string.set_server_use_model_desc),
-        )
-        Text(stringResource(R.string.set_server_threshold, "%.2f".format(SettingsUiState.DEFAULT_THRESHOLD)))
-        Slider(value = SettingsUiState.DEFAULT_THRESHOLD, onValueChange = {}, valueRange = 0.70f..0.95f, enabled = false)
-        SwitchRow(stringResource(R.string.set_server_send_labels), checked = false, onCheckedChange = null)
-    }
 }
 
 @Composable

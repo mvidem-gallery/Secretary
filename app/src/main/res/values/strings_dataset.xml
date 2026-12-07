@@ -37,9 +37,7 @@
     <string name="dataset_clear_confirm">Очистити</string>
     <string name="dataset_cancel">Скасувати</string>
     <string name="dataset_sync_title">Синхронізація з сервером</string>
-    <string name="dataset_sync_status">Не підключено</string>
     <string name="dataset_sync_settings">Налаштування сервера</string>
-    <string name="dataset_delete_unavailable">Видалення записів з\'явиться після оновлення сховища.</string>
 
     <!-- records -->
     <string name="title_records">Записи датасету</string>

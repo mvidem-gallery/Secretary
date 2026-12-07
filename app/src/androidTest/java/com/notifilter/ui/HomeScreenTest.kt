@@ -3,6 +3,8 @@ package com.notifilter.ui
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -57,9 +59,23 @@ class HomeScreenTest {
     }
 
     @Test
-    fun aiModeIsPresentButNotSelectable() {
+    fun aiModeIsInactiveWithHintUntilModelAvailable() {
         show(HomeUiState())
         compose.onNodeWithText("Правила + ШІ").assertIsDisplayed()
+        compose.onNodeWithTag("mode_rules_ai").assertIsNotEnabled()
+        compose.onNodeWithTag("mode_hint").assertIsDisplayed()
+    }
+
+    @Test
+    fun aiModeSelectableWhenModelAvailable() {
+        show(HomeUiState(aiAvailable = true))
+        compose.onNodeWithTag("mode_rules_ai").assertIsEnabled()
+    }
+
+    @Test
+    fun aiModeShownActiveWhenModelEnabled() {
+        show(HomeUiState(aiEnabled = true, aiAvailable = true))
+        compose.onNodeWithTag("mode_rules_ai").assertIsSelected()
     }
 
     @Test

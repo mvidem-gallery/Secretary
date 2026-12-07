@@ -29,3 +29,10 @@ changes:
     prompt: "0001"
     summary: Add labeling, dataset, record list and export screens, the notifilter://labeling deep link and file provider, wire settings (remove action, daily summary, retention) and call NotiFilterInitializer from the application
     why_safe: New feature area plus manifest entries; assembleDebug, lint and compileDebugAndroidTestKotlin pass. Compose tests compile but were not run on a device. Delete and clear wait for Backend (requests/0002).
+  - id: fe-0005
+    class: big
+    branch: feat/server-settings
+    status: active
+    prompt: "0001"
+    summary: Add the live "Сервер (ШІ)" settings block with connection check, debug-only fake model toggle, the "Що бачить ШІ" screen, the Home mode card driven by the model switch, and bind DatasetAdmin so dataset delete and clear work with a real sync status
+    why_safe: New settings feature area handling the server token (written only through Backend's encrypted ServerSettingsSource, never read back). assembleDebug, lint, compileDebugAndroidTestKotlin and unit tests pass. Compose tests compile but were not run on a device.

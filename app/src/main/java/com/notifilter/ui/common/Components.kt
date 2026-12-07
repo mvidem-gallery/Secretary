@@ -67,6 +67,7 @@ fun SwitchRow(
     modifier: Modifier = Modifier,
     description: String? = null,
     enabled: Boolean = onCheckedChange != null,
+    switchModifier: Modifier = Modifier,
 ) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -74,7 +75,7 @@ fun SwitchRow(
             val sub = description ?: if (!enabled) stringResource(R.string.unavailable_hint) else null
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled, modifier = switchModifier)
     }
 }
 
