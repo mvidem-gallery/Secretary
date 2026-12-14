@@ -61,3 +61,14 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+# Training package (server/)
+server/.venv/
+server/models/
+server/assets/
+**/embeddings_cache.sqlite
+*.jsonl
+!server/tests/fixtures/*.jsonl
+__pycache__/
+*.egg-info/
+.pytest_cache/

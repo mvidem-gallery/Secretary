@@ -77,3 +77,10 @@ changes:
     prompt: "0002"
     summary: Fix the startup ClassCastException - one owner (RemoveThresholdPreference, stored as Double) for remove_threshold, reads accept an older Float; also the DailyCounters KDoc (frontend/C-0001); 248 unit tests pass
     why_safe: Same key name and public signatures, no schema, contract or UI change; existing Float and Double values are both kept and covered by tests
+  - id: be-0012
+    class: big
+    branch: feat/classifier-training-package
+    status: merged
+    prompt: "0003"
+    summary: New server/ Python package notifilter_ml (spec 02 sections 1-7, 9) - build_text, contract record schema, JSONL/SQLite loading and cleaning, ONNX embedder with disk cache, training with threshold, report and model registry, CLI, export_onnx.py; 46 Python tests and the Gradle unit tests pass
+    why_safe: null

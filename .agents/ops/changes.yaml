@@ -14,3 +14,10 @@ changes:
     prompt: "0001"
     summary: Minify the release build with R8 and sign it with the local debug key
     why_safe: null
+  - id: ops-0003
+    class: medium
+    branch: feat/training-file-ignores
+    status: merged
+    prompt: "0003"
+    summary: Ignore the training package's virtualenv, models, assets, embedding cache, JSONL data and Python caches
+    why_safe: Adds ignore rules only; no tracked file matches them and no build or runtime behaviour changes.

@@ -23,3 +23,4 @@ Writer: Architect only.
 - 0a40039, 3546473 (dev): `trio.yaml` test commands set to `.\gradlew.bat ...`; `ops_test` lowered to `.\gradlew.bat help` until the Android SDK is installed.
 - 4d959f3 (dev): `.gitignore` covers secret and credential files.
 - 9633485 (dev): `ops_test` raised to `.\gradlew.bat assembleDebug` (Android SDK now installed).
+- 9d661f3 (dev): `git.remote` set to `origin`; releases go through a pull request from `dev` to `main`.

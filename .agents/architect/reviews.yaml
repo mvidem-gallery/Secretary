@@ -108,3 +108,11 @@ reviews:
     verdict: reviewed-ok
     commit_sha: 6a963c4
     notes: remove_threshold has one owner (RemoveThresholdPreference), stored as Double, reads an old Float; fixes the startup ClassCastException. Reviewed after landing.
+  be-0012:
+    verdict: reviewed-ok
+    commit_sha: 5fcfdc19be7d258e89bc86fb4766c4adeb5f2878
+    patch_id: fb062071a900278a262d287a8ac112b47589e2ed
+    notes: Training package matches spec 02 sections 1-7 and 9; synthetic fixtures only; real e5 run still unverified.
+  ops-0003:
+    verdict: reviewed-ok
+    notes: Ignores training venv, models, assets, embedding cache and JSONL exports (fixtures excepted).

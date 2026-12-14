@@ -1,0 +1,20 @@
+# notifilter-ml
+
+Training of the notification classifier. Run the commands from `server/`: models, caches and databases made here
+are git-ignored, the same folders elsewhere in the repository are not.
+
+```
+python -m pip install -e .[dev]
+python scripts/export_onnx.py                # once, on a PC: embedding model into assets/e5-small/
+python -m notifilter_ml.cli inspect --input data/export.jsonl
+python -m notifilter_ml.cli train --input data/export.jsonl --out models/ [--manual-only] [--no-publish]
+python -m notifilter_ml.cli evaluate --model models/<version> --input data/export.jsonl
+python -m pytest tests -q
+```
+
+- `--input` takes a JSONL export from the phone or the server's SQLite database (table `labels`).
+- A model becomes active (`models/active.txt`) only when recall of important is at least 0.98, there are at least 200
+  manual labels and it is not worse than the active one. Otherwise it stays as a candidate.
+- `models/<version>/report.md` lists the worst mistakes with their texts. Do not share it.
+- The server must build model input with `notifilter_ml.features.build_text` and embed it with
+  `notifilter_ml.embed.OnnxEmbedder`.
