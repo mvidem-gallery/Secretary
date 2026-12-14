@@ -3,10 +3,10 @@ package com.notifilter.ui
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.performScrollTo
+import com.notifilter.ui.model.ModelUiState
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -45,6 +45,16 @@ class HomeScreenTest {
         reason = "Слово \"знижк\"", source = DecisionSource.RULE, pImportant = null, createdAt = 0L,
     )
 
+    private val active = ModelUiState.Active(
+        version = "2026-12-10", trainedAt = "10.12.2026", recall = 0.98, threshold = 0.12f, useModel = true,
+    )
+
+    @Test
+    fun trainingProgressFollowsTheTargetItIsGiven() {
+        show(HomeUiState(progress = DatasetProgressUi(12, target = 1000)))
+        compose.onNodeWithText("12 / 1000 сповіщень зібрано").assertIsDisplayed()
+    }
+
     @Test
     fun showsTodayCountersAndTrainingProgressFromStub() {
         show(HomeUiState(keptToday = 7, removedToday = 3, snoozedToday = 1, progress = DatasetProgressUi(0)))
@@ -53,7 +63,7 @@ class HomeScreenTest {
         compose.onNodeWithText("Лишено").assertIsDisplayed()
         compose.onNodeWithText("Прибрано").assertIsDisplayed()
         compose.onNodeWithText("Відкладено").assertIsDisplayed()
-        compose.onNodeWithText("0 / 350 сповіщень зібрано").assertIsDisplayed()
+        compose.onNodeWithText("0 / 1000 сповіщень зібрано").assertIsDisplayed()
     }
 
     @Test
@@ -83,29 +93,34 @@ class HomeScreenTest {
     @Test
     fun labelButtonCallsBackWhenTargetReached() {
         var clicked = false
-        show(HomeUiState(progress = DatasetProgressUi(350)), onLabel = { clicked = true })
+        show(HomeUiState(progress = DatasetProgressUi(1000)), onLabel = { clicked = true })
         compose.onNodeWithText("Розмітити").performClick()
         assertTrue(clicked)
     }
 
     @Test
-    fun aiModeIsInactiveWithHintUntilModelAvailable() {
+    fun serverModeCardAndServerTextsAreHidden() {
+        show(HomeUiState(progress = DatasetProgressUi(1000, labeled = true), aiAvailable = true))
+        compose.onNodeWithTag("mode_card").assertDoesNotExist()
+        compose.onNodeWithText("сервер", substring = true, ignoreCase = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun modelCardSaysNotImportedByDefault() {
         show(HomeUiState())
-        compose.onNodeWithText("Правила + ШІ").assertIsDisplayed()
-        compose.onNodeWithTag("mode_rules_ai").assertIsNotEnabled()
-        compose.onNodeWithTag("mode_hint").assertIsDisplayed()
+        compose.onNodeWithText("Модель не імпортована").performScrollTo().assertIsDisplayed()
     }
 
     @Test
-    fun aiModeSelectableWhenModelAvailable() {
-        show(HomeUiState(aiAvailable = true))
-        compose.onNodeWithTag("mode_rules_ai").assertIsEnabled()
+    fun modelCardShowsTheActiveVersion() {
+        show(HomeUiState(model = active))
+        compose.onNodeWithText("Модель активна · 2026-12-10").performScrollTo().assertIsDisplayed()
     }
 
     @Test
-    fun aiModeShownActiveWhenModelEnabled() {
-        show(HomeUiState(aiEnabled = true, aiAvailable = true))
-        compose.onNodeWithTag("mode_rules_ai").assertIsSelected()
+    fun modelCardSaysWhenTheImportedModelIsSwitchedOff() {
+        show(HomeUiState(model = active.copy(useModel = false)))
+        compose.onNodeWithText("Модель вимкнена · 2026-12-10").performScrollTo().assertIsDisplayed()
     }
 
     @Test

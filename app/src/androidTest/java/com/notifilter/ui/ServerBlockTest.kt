@@ -121,7 +121,7 @@ class ServerBlockTest {
     }
 
     @Test
-    fun fakeModelToggleLivesOnTheDebugScreen() {
+    fun theServerBlockHasNoFakeModelToggle() {
         show(ServerUiState())
         compose.onNodeWithTag("server_debug_fake").assertDoesNotExist()
     }

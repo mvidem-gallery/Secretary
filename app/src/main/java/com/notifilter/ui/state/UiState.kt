@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import com.notifilter.data.DatasetDao
 import com.notifilter.data.DatasetRecord
+import com.notifilter.data.repo.AppSettingsRepository
 import com.notifilter.dataset.DatasetAdmin
 import com.notifilter.dataset.DatasetRepository
 import com.notifilter.dataset.RoomDatasetProgressSource
@@ -60,7 +61,8 @@ class UiPrefs @Inject constructor(@ApplicationContext context: Context) {
     }
 }
 
-const val DATASET_TARGET = 350
+/** The one dataset target (spec 7.3): the UI never states the number itself. */
+const val DATASET_TARGET = AppSettingsRepository.DATASET_TARGET
 
 data class DatasetProgressUi(val uniqueCount: Int, val target: Int = DATASET_TARGET, val labeled: Boolean = false) {
     val ready: Boolean get() = uniqueCount >= target

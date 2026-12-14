@@ -32,7 +32,7 @@ data class LabelingState(
     val current: LabelingCard?,
     /** Records still without a manual label. */
     val remaining: Int,
-    /** Progress bar: [labeled] / [target], e.g. 124 / 350. */
+    /** Progress bar: [labeled] / [target], e.g. 124 / 1000. */
     val labeled: Int,
     val target: Int,
     val important: Int,

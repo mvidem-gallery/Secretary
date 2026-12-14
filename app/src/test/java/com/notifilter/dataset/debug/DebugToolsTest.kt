@@ -40,18 +40,18 @@ class DebugToolsTest {
         val t = tools(debug = false)
         assertFalse(t.available)
         assertEquals(0, t.postTestNotifications())
-        assertEquals(CounterStatus.UNAVAILABLE, t.setCounterTo349().status)
+        assertEquals(CounterStatus.UNAVAILABLE, t.setCounterBelowTarget().status)
         assertEquals(0, t.removeSyntheticRows())
         assertTrue(posted.isEmpty() && dao.rows.isEmpty())
     }
 
-    @Test fun `counter 349 adds marked rows and re-arms the 350 notification`() = runTest {
+    @Test fun `counter 999 adds marked rows and re-arms the milestone notification`() = runTest {
         repeat(3) { dao.insertIgnore(real(it)) }
         settings.milestone = true
-        val r = tools().setCounterTo349()
-        assertEquals(CounterResult(CounterStatus.DONE, realRows = 3, added = 346, total = 349), r)
-        assertEquals(349, dao.rows.size)
-        assertEquals(346, dao.rows.count { it.id.startsWith(DebugIdentity.SYNTHETIC_ID_PREFIX) })
+        val r = tools().setCounterBelowTarget()
+        assertEquals(CounterResult(CounterStatus.DONE, realRows = 3, added = 996, total = 999), r)
+        assertEquals(999, dao.rows.size)
+        assertEquals(996, dao.rows.count { it.id.startsWith(DebugIdentity.SYNTHETIC_ID_PREFIX) })
         assertFalse(settings.milestone)
         assertTrue(dao.rows.filter { it.id.startsWith("debug-") }.all {
             !it.sensitive && !it.unsafe && it.weakLabel == null && it.manualLabel == null && it.synced
@@ -60,13 +60,13 @@ class DebugToolsTest {
 
     @Test fun `running it twice does not stack synthetic rows`() = runTest {
         val t = tools()
-        t.setCounterTo349()
-        t.setCounterTo349()
-        assertEquals(349, dao.rows.size)
+        t.setCounterBelowTarget()
+        t.setCounterBelowTarget()
+        assertEquals(999, dao.rows.size)
     }
 
-    @Test fun `the next unique notification fires the 350 notification`() = runTest {
-        tools().setCounterTo349()
+    @Test fun `the next unique notification fires the milestone notification`() = runTest {
+        tools().setCounterBelowTarget()
         var shown = 0
         val notifier = object : DatasetNotifier {
             override fun showMilestone(): Boolean { shown++; return true }
@@ -74,7 +74,7 @@ class DebugToolsTest {
         }
         val checker = MilestoneChecker(dao, settings, notifier)
         assertFalse(checker.onUniqueCount(dao.count()))
-        dao.insertIgnore(real(1000))
+        dao.insertIgnore(real(5000))
         assertTrue(checker.onUniqueCount(dao.count()))
         assertEquals(1, shown)
         assertTrue(settings.milestone)
@@ -83,16 +83,16 @@ class DebugToolsTest {
     @Test fun `removing synthetic rows keeps real ones`() = runTest {
         dao.insertIgnore(real(1))
         val t = tools()
-        t.setCounterTo349()
-        assertEquals(348, t.removeSyntheticRows())
+        t.setCounterBelowTarget()
+        assertEquals(998, t.removeSyntheticRows())
         assertEquals(listOf("real-1"), dao.rows.map { it.id })
     }
 
-    @Test fun `with 349 or more real rows nothing is added`() = runTest {
-        repeat(350) { dao.insertIgnore(real(it)) }
-        val r = tools().setCounterTo349()
+    @Test fun `with 999 or more real rows nothing is added`() = runTest {
+        repeat(1000) { dao.insertIgnore(real(it)) }
+        val r = tools().setCounterBelowTarget()
         assertEquals(CounterStatus.TOO_MANY_REAL_ROWS, r.status)
-        assertEquals(350, dao.rows.size)
+        assertEquals(1000, dao.rows.size)
     }
 
     @Test fun `fake identity is accepted only for our debug channel in a debug build`() {

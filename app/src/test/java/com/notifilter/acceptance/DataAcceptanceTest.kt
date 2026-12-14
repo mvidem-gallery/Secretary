@@ -198,14 +198,14 @@ class DataAcceptanceTest {
         assertEquals(3, db.datasetDao().getAll().single().duplicates)
     }
 
-    // ---- 4: the 350th unique record notifies once and leads to labeling ----
+    // ---- 4: the 1000th unique record notifies once and leads to labeling ----
 
     private suspend fun add(repo: DatasetRepository, text: String) {
         val input = notification(key = text, text = text)
         repo.record(input, anon(input), decision(Action.KEEP), emptySet())
     }
 
-    @Test fun `the 350th unique record notifies once, with an intent to the labeling screen`() = runBlocking {
+    @Test fun `the 1000th unique record notifies once, with an intent to the labeling screen`() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         try {
             val store = PreferenceDataStoreFactory.create(scope = scope) { File(tmp.root, "m.preferences_pb") }
@@ -214,14 +214,14 @@ class DataAcceptanceTest {
             fun checker() = MilestoneChecker(db.datasetDao(), appSettings, AndroidDatasetNotifier(context))
 
             val watching = scope.launch { checker().watch() }
-            repeat(349) { add(repo, "record $it") }
-            repeat(5) { add(repo, "record 0") } // duplicates do not count towards 350
+            repeat(999) { add(repo, "record $it") }
+            repeat(5) { add(repo, "record 0") } // duplicates do not count towards 1000
             delay(500)
             assertTrue(posted().isEmpty())
 
-            add(repo, "record 349")
+            add(repo, "record 999")
             withTimeout(10_000) { while (posted().isEmpty()) delay(20) }
-            withTimeout(10_000) { while (!appSettings.isMilestone350Notified()) delay(20) }
+            withTimeout(10_000) { while (!appSettings.isMilestoneNotified()) delay(20) }
             val milestone = posted().single()
             assertEquals(NotificationChannels.DATASET, milestone.channelId)
             watching.cancelAndJoin()
@@ -238,7 +238,7 @@ class DataAcceptanceTest {
 
             // Dismissed, more records, and a new process: nothing is posted again.
             context.getSystemService(NotificationManager::class.java).cancelAll()
-            add(repo, "record 350")
+            add(repo, "record 1000")
             assertFalse(checker().onUniqueCount(db.datasetDao().count()))
             assertTrue(posted().isEmpty())
         } finally {

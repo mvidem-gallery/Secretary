@@ -212,7 +212,7 @@ private fun DoneContent(state: LabelingState, onNextBatch: () -> Unit, onExport:
         if (state.remaining == 0 && state.labeled < state.target) {
             Text(stringResource(R.string.label_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(stringResource(R.string.label_done_server), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.label_done_steps), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Button(onClick = onExport, Modifier.fillMaxWidth()) { Text(stringResource(R.string.label_export)) }
         if (state.remaining > 0) {
             OutlinedButton(onClick = onNextBatch, Modifier.fillMaxWidth()) { Text(stringResource(R.string.label_next_batch)) }

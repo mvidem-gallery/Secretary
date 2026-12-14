@@ -19,6 +19,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+# export-mobile (the model for the phone). Its tests on a small model are skipped without it.
+mobile = ["onnx"]
 # Offline export of the embedding model on a PC only, never on the server.
 export = ["torch", "sentence-transformers", "optimum[onnxruntime]"]
 

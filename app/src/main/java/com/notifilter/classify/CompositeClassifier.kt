@@ -5,8 +5,9 @@ import com.notifilter.data.log.AppLog
 import kotlinx.coroutines.CancellationException
 
 /**
- * Rules always run. [remote] runs only when it is enabled and the rules were not confident (spec 4.4 / 5.5).
- * Any exception in any classifier yields KEEP: a notification must never vanish because of a failure.
+ * Rules always run. [remote], the model (the imported one; it replaced the server's), runs only when it is enabled
+ * and the rules were not confident (spec 4.4 / 5.5). A [NoModelException] leaves the rule decision as it is; any
+ * other exception yields KEEP: a notification must never vanish because of a failure.
  */
 class CompositeClassifier(
     private val rules: Classifier,
@@ -32,8 +33,10 @@ class CompositeClassifier(
             }
         } catch (e: CancellationException) {
             throw e
+        } catch (e: NoModelException) {
+            ruleDecision
         } catch (e: Exception) {
-            AppLog.w("Remote classifier failed", e)
+            AppLog.w("Model classifier failed", e)
             fallback().withRule(ruleDecision)
         }
     }

@@ -57,6 +57,7 @@
     <string name="home_training_title">Навчання фільтра</string>
     <string name="home_training_progress">%1$d / %2$d сповіщень зібрано</string>
     <string name="home_training_after">Модель: не навчена · сервер не підключено</string>
+    <string name="home_training_done">Розмітку завершено. Експортуйте датасет і натренуйте модель на ноутбуці.</string>
     <string name="home_mode_title">Режим фільтрації</string>
     <string name="home_mode_rules">Правила</string>
     <string name="home_mode_rules_ai">Правила + ШІ</string>
@@ -109,7 +110,7 @@
     <string name="set_retention">Зберігати журнал</string>
     <string name="set_retention_days">%1$d дн.</string>
     <string name="set_sensitive">Чутливі застосунки</string>
-    <string name="set_sensitive_desc">Не відправляти на сервер: SMS, телефон, банки й застосунки в режимі «Завжди».</string>
+    <string name="set_sensitive_desc">SMS, телефон, банки й застосунки в режимі «Завжди»: їхні записи не потрапляють в експорт, якщо це не ввімкнути окремо.</string>
     <string name="set_server">Сервер (ШІ)</string>
     <string name="set_server_url">URL сервера</string>
     <string name="set_server_token">Токен</string>

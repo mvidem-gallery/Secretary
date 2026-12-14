@@ -52,14 +52,14 @@ class DatasetAdminTest {
         labeling.label("a", true)
         labeling.skip("b")
         settings.startNextBatch(500)
-        settings.setMilestone350Notified(true)
-        assertTrue(settings.current().labelingTarget > 350)
+        settings.setMilestoneNotified(true)
+        assertTrue(settings.current().labelingTarget > 1000)
 
         assertTrue(admin.clear())
 
         assertTrue(dao.rows.isEmpty())
-        assertFalse(settings.isMilestone350Notified())
-        assertEquals(350, settings.current().labelingTarget)
+        assertFalse(settings.isMilestoneNotified())
+        assertEquals(1000, settings.current().labelingTarget)
         val state = labeling.observe().first()
         assertFalse(state.canUndo)
         assertNull(state.current)
@@ -73,10 +73,10 @@ class DatasetAdminTest {
             override suspend fun deleteAll(): Int = error("db down")
             override suspend fun deleteById(id: String): Int = error("db down")
         }
-        settings.setMilestone350Notified(true)
+        settings.setMilestoneNotified(true)
         val a = DatasetAdminRepository(broken, settings, labeling)
         assertFalse(a.clear())
-        assertTrue(settings.isMilestone350Notified())
+        assertTrue(settings.isMilestoneNotified())
         assertFalse(a.delete("x"))
     }
 

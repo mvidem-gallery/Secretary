@@ -36,6 +36,7 @@ import com.notifilter.data.repo.RulesSource
 import kotlinx.coroutines.launch
 import com.notifilter.data.JournalEntry
 import com.notifilter.classify.Action
+import com.notifilter.ui.common.SHOW_SERVER_UI
 import com.notifilter.ui.common.ScreenScaffold
 import com.notifilter.ui.common.SectionCard
 import com.notifilter.ui.common.SwitchRow
@@ -45,6 +46,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.notifilter.service.reliability.NotificationAccessChecker
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.notifilter.ui.common.startSafely
+import androidx.compose.ui.tooling.preview.Preview
+import com.notifilter.ui.model.ModelController
+import com.notifilter.ui.model.ModelUiState
+import com.notifilter.ui.theme.NotiFilterTheme
 import com.notifilter.ui.state.DatasetProgressSource
 import com.notifilter.ui.state.DatasetProgressUi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -65,6 +70,8 @@ data class HomeUiState(
     val aiEnabled: Boolean = false,
     /** The model may be switched on (connection verified and trained); otherwise the card shows the hint. */
     val aiAvailable: Boolean = false,
+    /** The on-device model, for the model card. */
+    val model: ModelUiState = ModelUiState.None,
 )
 
 @HiltViewModel
@@ -75,6 +82,7 @@ class HomeViewModel @Inject constructor(
     private val accessChecker: NotificationAccessChecker,
     private val rules: RulesSource,
     counters: DailyCounters,
+    model: ModelController,
 ) : ViewModel() {
     private val _listenerAccess = MutableStateFlow(true)
 
@@ -118,7 +126,8 @@ class HomeViewModel @Inject constructor(
             aiEnabled = srv.serverEnabled,
             aiAvailable = srv.canEnable,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+    }.combine(model.state) { ui, m -> ui.copy(model = m) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     private companion object {
         const val RECENT_LIMIT = 5
@@ -182,29 +191,9 @@ fun HomeScreen(
 
             TrainingCard(state.progress, onLabel)
 
-            SectionCard(stringResource(R.string.home_mode_title), Modifier.testTag("mode_card")) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = !state.aiEnabled,
-                        onClick = { onSetAi(false) },
-                        label = { Text(stringResource(R.string.home_mode_rules)) },
-                        modifier = Modifier.testTag("mode_rules"),
-                    )
-                    FilterChip(
-                        selected = state.aiEnabled,
-                        onClick = { onSetAi(true) },
-                        enabled = state.aiEnabled || state.aiAvailable,
-                        label = { Text(stringResource(R.string.home_mode_rules_ai)) },
-                        modifier = Modifier.testTag("mode_rules_ai"),
-                    )
-                }
-                Text(
-                    stringResource(if (state.aiEnabled) R.string.home_mode_ai_on else R.string.home_mode_ai_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("mode_hint"),
-                )
-            }
+            if (SHOW_SERVER_UI) ModeCard(state, onSetAi)
+
+            ModelCard(state.model)
 
             SectionCard(stringResource(R.string.home_recent_title)) {
                 if (state.recentRemoved.isEmpty()) {
@@ -213,6 +202,62 @@ fun HomeScreen(
                 state.recentRemoved.forEach { RecentRow(it, onRestore, onWasImportant) }
             }
         }
+    }
+}
+
+@Composable
+private fun ModelCard(model: ModelUiState) {
+    SectionCard(stringResource(R.string.home_model_title), Modifier.testTag("model_card")) {
+        Text(
+            when (model) {
+                is ModelUiState.Active -> stringResource(
+                    if (model.useModel) R.string.home_model_active else R.string.home_model_off,
+                    model.version,
+                )
+                ModelUiState.Importing -> stringResource(R.string.model_importing)
+                ModelUiState.None, is ModelUiState.Error -> stringResource(R.string.model_none)
+            },
+        )
+    }
+}
+
+@Preview(name = "Model card states")
+@Composable
+private fun ModelCardPreview() {
+    NotiFilterTheme {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val active = ModelUiState.Active("2026-12-10", "10.12.2026", recall = 0.98, threshold = 0.12f, useModel = true)
+            listOf(ModelUiState.None, ModelUiState.Importing, active, active.copy(useModel = false), ModelUiState.Error(""))
+                .forEach { ModelCard(it) }
+        }
+    }
+}
+
+/** The server-backed mode switch; hidden behind [SHOW_SERVER_UI]. */
+@Composable
+private fun ModeCard(state: HomeUiState, onSetAi: (Boolean) -> Unit) {
+    SectionCard(stringResource(R.string.home_mode_title), Modifier.testTag("mode_card")) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = !state.aiEnabled,
+                onClick = { onSetAi(false) },
+                label = { Text(stringResource(R.string.home_mode_rules)) },
+                modifier = Modifier.testTag("mode_rules"),
+            )
+            FilterChip(
+                selected = state.aiEnabled,
+                onClick = { onSetAi(true) },
+                enabled = state.aiEnabled || state.aiAvailable,
+                label = { Text(stringResource(R.string.home_mode_rules_ai)) },
+                modifier = Modifier.testTag("mode_rules_ai"),
+            )
+        }
+        Text(
+            stringResource(if (state.aiEnabled) R.string.home_mode_ai_on else R.string.home_mode_ai_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("mode_hint"),
+        )
     }
 }
 
@@ -243,7 +288,8 @@ private fun TrainingCard(progress: DatasetProgressUi, onLabel: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         )
         if (progress.labeled) {
-            Text(stringResource(R.string.home_training_after), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val after = if (SHOW_SERVER_UI) R.string.home_training_after else R.string.home_training_done
+            Text(stringResource(after), color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else if (progress.ready) {
             Button(onClick = onLabel) { Text(stringResource(R.string.action_label)) }
         }

@@ -269,21 +269,21 @@ class SourcesTest {
         }
         val p = source.observe().first()
         assertEquals(2, p.uniqueCount)
-        assertEquals(350, p.target)
+        assertEquals(1000, p.target)
         assertFalse(p.ready)
         assertFalse(p.labeled)
     }
 
-    @Test fun `progress is ready at 350 unique records and labeled at 350 manual labels`() = runBlocking {
+    @Test fun `progress is ready at 1000 unique records and labeled at 1000 manual labels`() = runBlocking {
         val source = RoomDatasetProgressSource(db.datasetDao())
-        for (i in 1..350) {
+        for (i in 1..1000) {
             val n = notification(key = "k$i", text = "text $i")
             val id = dataset.record(n, anon(n), decision(Action.KEEP), emptySet())
-            if (i <= 349) dataset.setManualLabel(id, true, 1L)
+            if (i <= 999) dataset.setManualLabel(id, true, 1L)
         }
         assertTrue(source.observe().first().ready)
         assertFalse(source.observe().first().labeled)
-        val n = notification(key = "k351", text = "text 351")
+        val n = notification(key = "k1001", text = "text 1001")
         dataset.setManualLabel(dataset.record(n, anon(n), decision(Action.KEEP), emptySet()), false, 1L)
         assertTrue(source.observe().first().labeled)
     }

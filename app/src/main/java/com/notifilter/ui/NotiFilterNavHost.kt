@@ -34,6 +34,7 @@ import com.notifilter.ui.dataset.RecordsRoute
 import com.notifilter.ui.labeling.LabelingRoute
 import com.notifilter.ui.home.HomeRoute
 import com.notifilter.ui.journal.JournalRoute
+import com.notifilter.ui.model.ModelSettingsRoute
 import com.notifilter.ui.onboarding.OnboardingRoute
 import com.notifilter.ui.rules.RulesRoute
 import com.notifilter.ui.settings.AiSeesRoute
@@ -56,6 +57,7 @@ enum class Route(val path: String, @StringRes val title: Int) {
     Export("dataset/export", R.string.title_export),
     AiSees("settings/ai-sees", R.string.title_ai_sees),
     Debug("settings/debug", R.string.title_debug),
+    Model("settings/model", R.string.title_model),
 }
 
 /** Deep link of the milestone notification (spec 7.3). */
@@ -117,8 +119,10 @@ fun NotiFilterNavHost(viewModel: AppViewModel = hiltViewModel()) {
                     onOpenDataset = { navController.navigate(Route.Dataset.path) },
                     onOpenAiSees = { navController.navigate(Route.AiSees.path) },
                     onOpenDebug = { navController.navigate(Route.Debug.path) },
+                    onOpenModel = { navController.navigate(Route.Model.path) },
                 )
             }
+            composable(Route.Model.path) { ModelSettingsRoute(onBack = { navController.popBackStack() }) }
             composable(Route.Debug.path) { DebugRoute(onBack = { navController.popBackStack() }) }
             composable(Route.AiSees.path) { AiSeesRoute(onBack = { navController.popBackStack() }) }
             composable(Route.Dataset.path) {

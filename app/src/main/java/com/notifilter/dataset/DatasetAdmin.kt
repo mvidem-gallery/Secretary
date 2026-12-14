@@ -12,7 +12,7 @@ interface DatasetAdmin {
     suspend fun delete(id: String): Boolean
 
     /**
-     * Deletes every dataset row and starts over: the `milestone350Notified` flag, the labeling target (back to 350)
+     * Deletes every dataset row and starts over: the `milestone1000Notified` flag, the labeling target (back to 1000)
      * and the session queue (skipped cards, undo stack) are reset. Journal and app statistics are kept.
      * False when the database failed (nothing is reset then).
      */

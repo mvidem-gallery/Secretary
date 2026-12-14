@@ -24,3 +24,4 @@ Writer: Architect only.
 - 4d959f3 (dev): `.gitignore` covers secret and credential files.
 - 9633485 (dev): `ops_test` raised to `.\gradlew.bat assembleDebug` (Android SDK now installed).
 - 9d661f3 (dev): `git.remote` set to `origin`; releases go through a pull request from `dev` to `main`.
+- 158209f (dev): Backend owns `server/**` (Python training package); its tests also run `python -m pytest server/tests -q`.

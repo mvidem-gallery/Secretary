@@ -22,11 +22,11 @@ data class AppSettings(
     val journalRetentionDays: Int = AppSettingsRepository.DEFAULT_RETENTION_DAYS,
     /** How many more records one further labeling batch adds to the labeling target (default +150). */
     val nextBatchSize: Int = AppSettingsRepository.DEFAULT_NEXT_BATCH,
-    /** Labeled-by-hand count at which the labeling flow shows "Готово". Starts at 350. */
+    /** Labeled-by-hand count at which the labeling flow shows "Готово". Starts at 1000 and is never lower. */
     val labelingTarget: Int = AppSettingsRepository.DATASET_TARGET,
 )
 
-/** Reads and writes [AppSettings] and the `milestone350Notified` flag. The remove action itself is in [RulesSource]. */
+/** Reads and writes [AppSettings] and the `milestone1000Notified` flag. The remove action itself is in [RulesSource]. */
 interface SettingsSource {
     fun observe(): Flow<AppSettings>
     suspend fun current(): AppSettings
@@ -41,11 +41,11 @@ interface SettingsSource {
     /** Raises the labeling target to (labeled so far or the old target, whichever is higher) + [AppSettings.nextBatchSize]. */
     suspend fun startNextBatch(labeledSoFar: Int)
 
-    /** Back to the first target (350) and the milestone notification unused again: "Очистити датасет". */
+    /** Back to the first target (1000) and the milestone notification unused again: "Очистити датасет". */
     suspend fun resetLabelingProgress()
 
-    suspend fun isMilestone350Notified(): Boolean
-    suspend fun setMilestone350Notified(value: Boolean)
+    suspend fun isMilestoneNotified(): Boolean
+    suspend fun setMilestoneNotified(value: Boolean)
 }
 
 @Singleton
@@ -58,7 +58,7 @@ class AppSettingsRepository @Inject constructor(private val store: DataStore<Pre
             dailySummaryMinute = p[SUMMARY_MINUTE] ?: DEFAULT_SUMMARY_MINUTE,
             journalRetentionDays = p[RETENTION_DAYS] ?: DEFAULT_RETENTION_DAYS,
             nextBatchSize = p[NEXT_BATCH] ?: DEFAULT_NEXT_BATCH,
-            labelingTarget = p[LABELING_TARGET] ?: DATASET_TARGET,
+            labelingTarget = labelingTarget(p),
         )
     }
 
@@ -86,7 +86,7 @@ class AppSettingsRepository @Inject constructor(private val store: DataStore<Pre
     override suspend fun startNextBatch(labeledSoFar: Int) {
         store.edit {
             val size = it[NEXT_BATCH] ?: DEFAULT_NEXT_BATCH
-            val old = it[LABELING_TARGET] ?: DATASET_TARGET
+            val old = labelingTarget(it)
             it[LABELING_TARGET] = maxOf(old, labeledSoFar) + size
         }
     }
@@ -94,18 +94,21 @@ class AppSettingsRepository @Inject constructor(private val store: DataStore<Pre
     override suspend fun resetLabelingProgress() {
         store.edit {
             it.remove(LABELING_TARGET)
-            it[MILESTONE_350] = false
+            it[MILESTONE] = false
         }
     }
 
-    override suspend fun isMilestone350Notified(): Boolean = store.data.first()[MILESTONE_350] ?: false
+    override suspend fun isMilestoneNotified(): Boolean = store.data.first()[MILESTONE] ?: false
 
-    override suspend fun setMilestone350Notified(value: Boolean) {
-        store.edit { it[MILESTONE_350] = value }
+    override suspend fun setMilestoneNotified(value: Boolean) {
+        store.edit { it[MILESTONE] = value }
     }
 
+    /** A target stored by an earlier version (350, 500...) is raised to [DATASET_TARGET]. */
+    private fun labelingTarget(p: Preferences) = maxOf(p[LABELING_TARGET] ?: DATASET_TARGET, DATASET_TARGET)
+
     companion object {
-        const val DATASET_TARGET = 350
+        const val DATASET_TARGET = 1000
         const val DEFAULT_NEXT_BATCH = 150
         const val MAX_BATCH = 1000
         const val DEFAULT_RETENTION_DAYS = 7
@@ -119,6 +122,7 @@ class AppSettingsRepository @Inject constructor(private val store: DataStore<Pre
         private val RETENTION_DAYS = intPreferencesKey("journal_retention_days")
         private val NEXT_BATCH = intPreferencesKey("next_batch_size")
         private val LABELING_TARGET = intPreferencesKey("labeling_target")
-        private val MILESTONE_350 = booleanPreferencesKey("milestone350Notified")
+        // `milestone350Notified` of earlier versions stays in the store, unused.
+        private val MILESTONE = booleanPreferencesKey("milestone1000Notified")
     }
 }

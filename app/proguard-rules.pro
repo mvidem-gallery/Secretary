@@ -14,3 +14,6 @@
 # Retrofit service interfaces
 -keepattributes Signature, Exceptions
 -keep,allowobfuscation interface com.notifilter.data.remote.**
+
+# ONNX Runtime: native code looks up Java classes and members by name.
+-keep class ai.onnxruntime.** { *; }

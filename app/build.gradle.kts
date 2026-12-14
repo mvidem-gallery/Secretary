@@ -28,9 +28,18 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
+            // ONNX Runtime ships large native libraries, so ABIs are listed per build type:
+            // phones (arm64-v8a) plus the emulator (x86_64). 32-bit devices are not supported.
+            ndk {
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
         }
         release {
             isMinifyEnabled = true
+            // Release is for a phone only.
+            ndk {
+                abiFilters += "arm64-v8a"
+            }
             // Prototype: signed with the local debug key so the APK installs. No keystore lives in git.
             signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
@@ -50,11 +59,24 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // A bundled model must be stored uncompressed.
+        noCompress += "onnx"
+    }
+
     testOptions {
         unitTests {
             // Robolectric (Room tests) needs merged resources and manifest.
             isIncludeAndroidResources = true
         }
+    }
+}
+
+androidComponents {
+    // Compress native libraries in the release APK: a much smaller file, but Android extracts them on
+    // install. The libraries still need 16 KB aligned LOAD segments.
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
     }
 }
 
@@ -102,6 +124,8 @@ dependencies {
 
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
+
+    implementation(libs.onnxruntime.android)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

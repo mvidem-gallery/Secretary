@@ -1,4 +1,17 @@
+import json
+from pathlib import Path
+
+import pytest
+
 from notifilter_ml.features import TEXT_BUILDER_VERSION, build_text
+
+# Shared with the Kotlin test (TextBuilderTest): the phone must build the same text.
+CASES = json.loads((Path(__file__).parent / "fixtures" / "build_text_cases.json").read_text(encoding="ascii"))
+
+
+@pytest.mark.parametrize("case", CASES, ids=[c["name"] for c in CASES])
+def test_shared_cases(case):
+    assert build_text(case["item"]) == case["expected"]
 
 
 def test_builds_the_contract_text():

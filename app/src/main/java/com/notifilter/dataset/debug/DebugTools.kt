@@ -101,8 +101,11 @@ interface DebugTools {
     /** Posts the ten test notifications; returns how many were shown. */
     suspend fun postTestNotifications(): Int
 
-    /** Makes the unique dataset count 349 and re-arms the 350 notification. */
-    suspend fun setCounterTo349(): CounterResult
+    /** Makes the unique dataset count one below the target (999) and re-arms the milestone notification. */
+    suspend fun setCounterBelowTarget(): CounterResult
+
+    /** Old name, still called by the debug screen. */
+    suspend fun setCounterTo349(): CounterResult = setCounterBelowTarget()
 
     /** Removes every synthetic row; returns how many. */
     suspend fun removeSyntheticRows(): Int
@@ -123,7 +126,7 @@ class DebugToolsRepository @Inject constructor(
         return DebugCatalog.all.withIndex().count { (i, spec) -> poster.post(spec, ID_BASE + i) }
     }
 
-    override suspend fun setCounterTo349(): CounterResult {
+    override suspend fun setCounterBelowTarget(): CounterResult {
         if (!debugBuild) return CounterResult(CounterStatus.UNAVAILABLE)
         dao.deleteSynthetic()
         val real = dao.count()
@@ -152,7 +155,7 @@ class DebugToolsRepository @Inject constructor(
                 ),
             )
         }
-        settings.setMilestone350Notified(false)
+        settings.setMilestoneNotified(false)
         return CounterResult(CounterStatus.DONE, real, missing, real + missing)
     }
 
