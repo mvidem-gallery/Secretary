@@ -14,6 +14,9 @@ Writer: backend only.
 - `anonymize/`: `Anonymizer` interface; `LayeredAnonymizer` (regex layer, contact names via `ContactNameSource`, sensitive-app list from `res/raw/sensitive_apps.json`). Contact layer is skipped when READ_CONTACTS is not granted.
 - `di/DataModule.kt`: Hilt modules (database, DataStore, DAOs, clock, classifier, bindings).
 
+- `server/`: Python package `notifilter_ml` (training, spec 02); `features.build_text` is the only copy and part 3's
+  server imports it. See `notes/training-package.md`.
+
 ## Decisions
 - `Decision` gained `snoozeMs` (quiet hours need a duration); `NotificationInput` gained ongoing/foreground/group-summary flags so the pre-filter is pure.
 - Pipeline order: classify, load settings, app_stats "shown", dataset record, journal (with `datasetId`), act. Journal is written before cancel; dataset and stats failures never change the decision.
