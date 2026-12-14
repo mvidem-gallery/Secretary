@@ -21,3 +21,24 @@ changes:
     prompt: "0003"
     summary: Ignore the training package's virtualenv, models, assets, embedding cache, JSONL data and Python caches
     why_safe: Adds ignore rules only; no tracked file matches them and no build or runtime behaviour changes.
+  - id: ops-0004
+    class: big
+    branch: feat/onnx-runtime-dependency
+    status: abandoned
+    prompt: "0004"
+    summary: Add ONNX Runtime 1.32.0 and extensions 0.13.0, R8 keep rules, uncompressed .onnx assets, and limit ABIs to arm64-v8a and x86_64
+    why_safe: null
+  - id: ops-0005
+    class: big
+    branch: feat/onnx-runtime-without-extensions
+    status: merged
+    prompt: "0004"
+    summary: Add ONNX Runtime 1.32.0 without extensions, an R8 keep rule, uncompressed .onnx assets, and limit ABIs to arm64-v8a and x86_64 (replaces ops-0004)
+    why_safe: null
+  - id: ops-0006
+    class: big
+    branch: perf/smaller-release-apk
+    status: merged
+    prompt: "0004"
+    summary: Build the release APK for arm64-v8a only with compressed native libraries; debug keeps arm64-v8a and x86_64
+    why_safe: null

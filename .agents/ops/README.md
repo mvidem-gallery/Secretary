@@ -13,3 +13,11 @@ Writer: architect-ops only. Infra, CI (other than the Trio stub), .env.example, 
   was not captured. The next release build and a forced full rebuild of both passed. Memory is a guess, not shown.
 - Not done: the release APK has not run on a device. Smoke-test Hilt start, Room, workers, dataset export and the
   server connection check.
+- ops-0005 (feat/onnx-runtime-without-extensions, replaces ops-0004): `onnxruntime-android` only, no extensions; the
+  tokenizer is Kotlin (Backend), so the model graph must not use custom tokenizer ops. ABIs are arm64-v8a + x86_64.
+  Release APK 2.7 MB -> 84.2 MB, debug 105.8 MB; native libs are 16 KB aligned. No ONNX code has run on a device.
+- ops-0006 (perf/smaller-release-apk): release is arm64-v8a only with compressed native libs
+  (`useLegacyPackaging`, set per variant because the `packaging` block is global); debug keeps arm64-v8a + x86_64
+  uncompressed. Release APK 84.2 MB -> 16.4 MB, debug unchanged at 105.8 MB. Cost: Android extracts the libs on
+  install, so the installed app is larger. `zipalign -c -P 16` passes and ELF LOAD alignment is 16 KB.
+  A release APK will not install on the x86_64 emulator unless it translates ARM; use debug there.
