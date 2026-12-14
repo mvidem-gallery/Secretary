@@ -1,5 +1,6 @@
-# Trio configuration. Writer: the human ONLY. No role can edit this file.
-# Change it by hand, or apply an Architect proposal with:  python <trio>/scripts/config.py apply
+# Trio configuration. Architect keeps ownership, paths, commands, limits, models, dispatch and
+# git.prompt_commits up to date itself (config.py update, committed on dev). The other settings are yours:
+# change them by hand, or apply an Architect proposal with:  python <trio>/scripts/config.py apply
 schema_version: 1
 plugin_min_version: 4.7.0
 
@@ -9,6 +10,10 @@ security:
   visibility: public
 
 # main: release branch (only the human merges into it). dev: every Trio change lands here first.
+# prompt_commits: grouped = each finished prompt reaches dev as a few commits (plan, then one per part of
+# the project), then the merge; all = keep every step's commit.
+# release: ask = Trio asks "Merge dev into main?" after each prompt; auto = local-only projects merge dev
+# into main on their own after each prompt has passed its tests and the secret scan. Only you change this.
 # remote: none = local-only (D8). Set e.g. origin to enable pushes, PR offers and CI.
 git:
   main_branch: main
@@ -58,6 +63,7 @@ ownership:
     - "app/src/main/res/raw/**"
     - "app/schemas/**"
     - "app/src/test/**"
+    - "server/**"
   frontend:
     - ".agents/frontend/**"
     - "app/src/main/java/com/notifilter/ui/**"
@@ -91,7 +97,7 @@ paths:
 
 # What 'tests pass' means per role. Leave null if the role has no tests yet.
 commands:
-  backend_test: ".\\gradlew.bat testDebugUnitTest"
+  backend_test: ".\\gradlew.bat testDebugUnitTest && python -m pytest server/tests -q"
   frontend_test: ".\\gradlew.bat assembleDebug lint"
   ops_test: ".\\gradlew.bat assembleDebug"
   e2e: null
