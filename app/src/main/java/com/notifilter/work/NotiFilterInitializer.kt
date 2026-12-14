@@ -19,7 +19,7 @@ import javax.inject.Singleton
 /**
  * Everything that must run at process start. Frontend's `NotiFilterApp` injects it and calls [start] in `onCreate`:
  * creates the four channels (spec 8.7), schedules the daily cleanup, keeps the daily summary scheduled in line with
- * the settings, and watches the dataset for the 350 milestone. Calling it twice does nothing.
+ * the settings, and watches the dataset for the 1000 milestone. Calling it twice does nothing.
  */
 @Singleton
 class NotiFilterInitializer @Inject constructor(

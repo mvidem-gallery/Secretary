@@ -58,3 +58,19 @@ Writer: backend only.
 - Home (be-0009): `RuleSettings.filterEnabled` + `RulesSource.setFilterEnabled` (off = classify and record the dataset, never act, no journal); `data/repo/DailyCounters` (DataStore, kept/removed/snoozed since local midnight) is updated by the pipeline. See `requests/0005-home.md`.
 - Settings (be-0011): every repository shares the one `settings` DataStore, which matches keys by name only. A setting
   used by two classes gets one owner like `data/repo/RemoveThresholdPreference`; never declare its key twice.
+
+## On-device model (be-0013)
+- `data/model/`: `ModelRepository` (Frontend interface, `requests/0007-on-device-model.md`), `LocalModelRepository`
+  (zip into `files/model-staging`, checked, renamed to `files/model`), `ClassifierSpec` (score formula),
+  `TextEncoder` interface. Settings keys are `local_model_*` (`model_*` belongs to the server settings).
+- `classify/OnDeviceClassifier` sits in the second slot of `CompositeClassifier`; `NoModelException` = rules decide.
+  `OrtTextEncoder` is the only file that imports ONNX Runtime. `TextBuilder` mirrors `features.build_text`, checked
+  by `server/tests/fixtures/build_text_cases.json`; `score_cases.json` checks the score formula on both sides.
+- `server/notifilter_ml/mobile.py` is `export-mobile`: standard ONNX operators only, ids in (no
+  onnxruntime-extensions anywhere). Its real-builder test needs the `mobile` extra (`onnx`); the system Python lacks it,
+  so it runs only from a venv that has it.
+- `classify/XlmRobertaTokenizer` must give the ids of Python `tokenizers`. `server/scripts/tokenizer_cases.py`
+  writes the expected ids; rerun it after changing golden items or the shared build_text cases. The committed
+  `tests/fixtures/tokenizer/tokenizer.json` has a 104-piece vocabulary and a real-size precompiled charsmap.
+- Not verified: the real e5-small and its tokenizer (not downloaded; network is blocked for this role), and ONNX
+  Runtime on a device. On import the phone checks golden ids exactly and embedding cosine (at least 0.98).

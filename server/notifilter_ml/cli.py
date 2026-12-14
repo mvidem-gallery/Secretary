@@ -1,4 +1,4 @@
-"""`python -m notifilter_ml.cli train|evaluate|inspect` (spec 6). Prints numbers, never notification texts."""
+"""`python -m notifilter_ml.cli train|evaluate|inspect|export-mobile` (spec 6). Prints numbers, never notification texts."""
 
 import argparse
 import json
@@ -8,9 +8,10 @@ from pathlib import Path
 
 from . import registry
 from .data import clean, load
-from .embed import CachedEmbedder, Embedder, OnnxEmbedder
+from .embed import DEFAULT_ASSETS, CachedEmbedder, Embedder, OnnxEmbedder
 from .evaluate import evaluate_scores, rules_baseline
 from .features import TEXT_BUILDER_VERSION, build_text
+from .mobile import EncoderBuilder, OnnxEncoderBuilder, export_mobile
 from .train import train
 
 TOP_APPS = 10
@@ -29,6 +30,10 @@ def _parser() -> argparse.ArgumentParser:
     evaluation.add_argument("--input", required=True)
     inspection = commands.add_parser("inspect", help="dataset statistics")
     inspection.add_argument("--input", required=True)
+    export = commands.add_parser("export-mobile", help="one zip with the model, to import into the app")
+    export.add_argument("--model", required=True, help="model directory, models/<version>")
+    export.add_argument("--out", required=True, help="zip file to write")
+    export.add_argument("--assets", default=str(DEFAULT_ASSETS), help="folder made by scripts/export_onnx.py")
     return parser
 
 
@@ -110,14 +115,24 @@ def _inspect(args) -> None:
     )
 
 
-def main(argv: list[str] | None = None, *, embedder: Embedder | None = None) -> int:
-    """`embedder` replaces the ONNX model in tests."""
+def _export_mobile(args, embedder: Embedder | None, encoder: EncoderBuilder | None) -> None:
+    if encoder is None:
+        encoder, embedder = OnnxEncoderBuilder(args.assets), embedder or OnnxEmbedder(args.assets)
+    _print(export_mobile(args.model, args.out, encoder=encoder, embedder=embedder))
+
+
+def main(
+    argv: list[str] | None = None, *, embedder: Embedder | None = None, encoder: EncoderBuilder | None = None
+) -> int:
+    """`embedder` and `encoder` replace the ONNX model in tests."""
     args = _parser().parse_args(argv)
     try:
         if args.command == "train":
             _train(args, embedder)
         elif args.command == "evaluate":
             _evaluate(args, embedder)
+        elif args.command == "export-mobile":
+            _export_mobile(args, embedder, encoder)
         else:
             _inspect(args)
     except (OSError, ValueError, sqlite3.Error) as error:

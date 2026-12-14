@@ -14,9 +14,12 @@ import com.notifilter.anonymize.LayeredAnonymizer
 import com.notifilter.anonymize.SensitiveApps
 import com.notifilter.classify.Classifier
 import com.notifilter.classify.CompositeClassifier
-import com.notifilter.classify.ConfiguredRemoteClassifier
-import com.notifilter.classify.FakeRemoteClassifier
-import com.notifilter.classify.RemoteClassifier
+import com.notifilter.classify.OnDeviceClassifier
+import com.notifilter.classify.OrtTextEncoderFactory
+import com.notifilter.data.model.InstalledModelSource
+import com.notifilter.data.model.LocalModelRepository
+import com.notifilter.data.model.ModelRepository
+import com.notifilter.data.model.TextEncoderFactory
 import com.notifilter.data.remote.SecretCipher
 import com.notifilter.data.remote.KeystoreSecretCipher
 import com.notifilter.data.remote.ServerApiSource
@@ -130,25 +133,23 @@ object PipelineModule {
     }
 
     /**
-     * Rules always; the remote classifier (the server, or the fake in a debug build with the debug setting on) only
-     * while "Використовувати модель" is on and the rules were not confident.
+     * Rules always; the imported model only when the rules were not confident and there is a model that is switched
+     * on. The server classifiers (`classify/RemoteClassifier.kt`) stay in the code but are not wired.
      */
     @Provides @Singleton
-    fun classifier(
-        rules: RuleClassifier,
-        real: RemoteClassifier,
-        fake: FakeRemoteClassifier,
-        serverSettings: ServerSettingsSource,
-    ): Classifier = CompositeClassifier(
+    fun classifier(rules: RuleClassifier, model: OnDeviceClassifier): Classifier = CompositeClassifier(
         rules = rules,
-        remote = ConfiguredRemoteClassifier(real, fake, serverSettings),
-        remoteEnabled = { serverSettings.current().serverEnabled },
+        remote = model,
+        remoteEnabled = model::isEnabled,
     )
 }
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class BindingsModule {
+    @Binds abstract fun modelRepository(impl: LocalModelRepository): ModelRepository
+    @Binds abstract fun installedModel(impl: LocalModelRepository): InstalledModelSource
+    @Binds abstract fun textEncoders(impl: OrtTextEncoderFactory): TextEncoderFactory
     @Binds abstract fun anonymizer(impl: LayeredAnonymizer): Anonymizer
     @Binds abstract fun contactNames(impl: AndroidContactNameSource): ContactNameSource
     @Binds abstract fun ruleSettings(impl: RulesRepository): RuleSettingsSource

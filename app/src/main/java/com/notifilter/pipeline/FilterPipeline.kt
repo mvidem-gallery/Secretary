@@ -35,7 +35,7 @@ enum class PipelineOutcome { SKIPPED, KEPT, REMOVED, SNOOZED }
  *
  * Deviation from the spec order: the journal row is written BEFORE the notification is cancelled,
  * so a database failure can never leave a removed notification without a journal entry.
- * Every notification that passes the pre-filter also goes into the dataset (deduplicated). The 350 milestone
+ * Every notification that passes the pre-filter also goes into the dataset (deduplicated). The 1000 milestone
  * notification arrives in step 6.
  */
 class FilterPipeline @Inject constructor(

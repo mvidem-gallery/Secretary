@@ -1,6 +1,8 @@
 package com.notifilter.dataset
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import com.notifilter.anonymize.SensitiveApps
 import com.notifilter.classify.Action
 import com.notifilter.classify.DecisionSource
@@ -60,8 +62,8 @@ class FakeSettings(initial: AppSettings = AppSettings()) : SettingsSource {
         state.value = state.value.copy(labelingTarget = AppSettingsRepository.DATASET_TARGET)
         milestone = false
     }
-    override suspend fun isMilestone350Notified() = milestone
-    override suspend fun setMilestone350Notified(value: Boolean) { milestone = value }
+    override suspend fun isMilestoneNotified() = milestone
+    override suspend fun setMilestoneNotified(value: Boolean) { milestone = value }
 }
 
 class FakeJournalDao : JournalDao {
@@ -254,14 +256,14 @@ class MilestoneTest {
     }
 
     @Test
-    fun `notifies once at 350 and never again`() = runBlocking {
+    fun `notifies once at 1000 and never again`() = runBlocking {
         val notifier = CountingNotifier()
         val settings = FakeSettings()
         val checker = MilestoneChecker(FakeDatasetDao(), settings, notifier)
-        assertFalse(checker.onUniqueCount(349))
-        assertTrue(checker.onUniqueCount(350))
-        assertFalse(checker.onUniqueCount(351))
-        assertFalse(checker.onUniqueCount(500))
+        assertFalse(checker.onUniqueCount(999))
+        assertTrue(checker.onUniqueCount(1000))
+        assertFalse(checker.onUniqueCount(1001))
+        assertFalse(checker.onUniqueCount(1500))
         assertEquals(1, notifier.shown)
         assertTrue(settings.milestone)
     }
@@ -271,10 +273,10 @@ class MilestoneTest {
         val notifier = CountingNotifier(canShow = false)
         val settings = FakeSettings()
         val checker = MilestoneChecker(FakeDatasetDao(), settings, notifier)
-        assertFalse(checker.onUniqueCount(360))
+        assertFalse(checker.onUniqueCount(1010))
         assertFalse(settings.milestone)
         notifier.canShow = true
-        assertTrue(checker.onUniqueCount(361))
+        assertTrue(checker.onUniqueCount(1011))
         assertEquals(1, notifier.shown)
     }
 }
@@ -298,6 +300,23 @@ class RetentionAndSummaryTest {
     }
 
     @Test
+    fun `a labeling target stored below 1000 is raised to 1000`() = runBlocking {
+        val tmp = TemporaryFolder().also { it.create() }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val store = PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile("t.preferences_pb").also { it.delete() } }
+            store.edit { it[intPreferencesKey("labeling_target")] = 500 }
+            val repo = AppSettingsRepository(store)
+            assertEquals(1000, repo.current().labelingTarget)
+            repo.startNextBatch(labeledSoFar = 120)
+            assertEquals(1150, repo.current().labelingTarget)
+        } finally {
+            scope.cancel()
+            tmp.delete()
+        }
+    }
+
+    @Test
     fun `retention accepts only 1, 7 or 30 days and the milestone flag persists`() = runBlocking {
         val tmp = TemporaryFolder().also { it.create() }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -313,11 +332,11 @@ class RetentionAndSummaryTest {
             assertEquals(true to 1230, repo.observe().map { it.dailySummaryEnabled to it.dailySummaryMinute }.first())
             repo.setRemoveSilently(true)
             assertTrue(repo.current().removeSilently)
-            assertFalse(repo.isMilestone350Notified())
-            repo.setMilestone350Notified(true)
-            assertTrue(repo.isMilestone350Notified())
-            repo.startNextBatch(labeledSoFar = 350)
-            assertEquals(500, repo.current().labelingTarget)
+            assertFalse(repo.isMilestoneNotified())
+            repo.setMilestoneNotified(true)
+            assertTrue(repo.isMilestoneNotified())
+            repo.startNextBatch(labeledSoFar = 1000)
+            assertEquals(1150, repo.current().labelingTarget)
         } finally {
             scope.cancel()
             tmp.delete()

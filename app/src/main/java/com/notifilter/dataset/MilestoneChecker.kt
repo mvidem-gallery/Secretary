@@ -12,7 +12,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Posts the "350" notification once (spec 7.3). The `milestone350Notified` flag is set only after the notification
+ * Posts the "1000 collected" notification once (spec 7.3). The `milestone1000Notified` flag is set only after the notification
  * was really shown, so a denied notification permission does not use up the single chance.
  */
 @Singleton
@@ -26,9 +26,9 @@ class MilestoneChecker @Inject constructor(
     /** Returns true when this call posted the notification. */
     suspend fun onUniqueCount(count: Int): Boolean = lock.withLock {
         if (count < AppSettingsRepository.DATASET_TARGET) return false
-        if (settings.isMilestone350Notified()) return false
+        if (settings.isMilestoneNotified()) return false
         if (!notifier.showMilestone()) return false
-        settings.setMilestone350Notified(true)
+        settings.setMilestoneNotified(true)
         true
     }
 

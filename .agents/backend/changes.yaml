@@ -84,3 +84,10 @@ changes:
     prompt: "0003"
     summary: New server/ Python package notifilter_ml (spec 02 sections 1-7, 9) - build_text, contract record schema, JSONL/SQLite loading and cleaning, ONNX embedder with disk cache, training with threshold, report and model registry, CLI, export_onnx.py; 46 Python tests and the Gradle unit tests pass
     why_safe: null
+  - id: be-0013
+    class: big
+    branch: feat/on-device-classifier
+    status: merged
+    prompt: "0004"
+    summary: Target 1000; export-mobile (INT8 e5-small taking token ids, tokenizer.json, classifier.json, golden.json); Kotlin buildText and XlmRobertaTokenizer; ModelRepository import and settings; OnDeviceClassifier on onnxruntime-android (no extensions) wired instead of the server classifiers
+    why_safe: null

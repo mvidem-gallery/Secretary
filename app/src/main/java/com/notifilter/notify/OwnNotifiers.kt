@@ -12,7 +12,7 @@ import com.notifilter.work.LabelingReminderWorker
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
-/** The "350" notification (spec 7.3) and its +24 h reminder. Both return false when nothing could be shown. */
+/** The "1000 collected" notification (spec 7.3) and its +24 h reminder. Both return false when nothing could be shown. */
 interface DatasetNotifier {
     fun showMilestone(): Boolean
     fun showLabelingReminder(): Boolean
@@ -31,13 +31,13 @@ class AndroidDatasetNotifier @Inject constructor(
 
     override fun showMilestone(): Boolean = post(
         id = ID_MILESTONE,
-        text = "Зібрано 350 сповіщень. Допоможіть навчити фільтр: розмітка займе близько 15 хвилин.",
+        text = "Зібрано 1000 сповіщень. Допоможіть навчити фільтр: розмітка займе близько 45 хвилин, її можна робити частинами.",
         withRemindAction = true,
     )
 
     override fun showLabelingReminder(): Boolean = post(
         id = ID_MILESTONE,
-        text = "Нагадування: розмітка 350 сповіщень займе близько 15 хвилин і допоможе навчити фільтр.",
+        text = "Нагадування: розмітка 1000 сповіщень займе близько 45 хвилин і допоможе навчити фільтр.",
         withRemindAction = true,
     )
 

@@ -1,0 +1,213 @@
+[
+ {
+  "name": "all fields",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "Sale",
+   "text": "50% off today"
+  },
+  "expected": "query: [app: Example Shop] [cat: promo] [channel: marketing] Sale. 50% off today"
+ },
+ {
+  "name": "null optional fields",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": null,
+   "channel": null,
+   "title": null,
+   "text": null
+  },
+  "expected": "query: [app: Example Shop] [cat: none] [channel: none] . "
+ },
+ {
+  "name": "missing optional fields",
+  "item": {
+   "app": "com.example.shop"
+  },
+  "expected": "query: [app: com.example.shop] [cat: none] [channel: none] . "
+ },
+ {
+  "name": "empty strings",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "",
+   "category": "",
+   "channel": "",
+   "title": "",
+   "text": ""
+  },
+  "expected": "query: [app: com.example.shop] [cat: none] [channel: none] . "
+ },
+ {
+  "name": "null app label falls back to the package",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": null,
+   "category": "promo",
+   "channel": "marketing",
+   "title": "Sale",
+   "text": "50% off today"
+  },
+  "expected": "query: [app: com.example.shop] [cat: promo] [channel: marketing] Sale. 50% off today"
+ },
+ {
+  "name": "app label of spaces is kept",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "  ",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "Sale",
+   "text": "50% off today"
+  },
+  "expected": "query: [app:   ] [cat: promo] [channel: marketing] Sale. 50% off today"
+ },
+ {
+  "name": "category and channel of spaces are kept",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": " ",
+   "channel": "\t",
+   "title": "Sale",
+   "text": "50% off today"
+  },
+  "expected": "query: [app: Example Shop] [cat:  ] [channel: \t] Sale. 50% off today"
+ },
+ {
+  "name": "ordinary whitespace is stripped",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "  Title \t",
+   "text": "\n\r text\n"
+  },
+  "expected": "query: [app: Example Shop] [cat: promo] [channel: marketing] Title. text"
+ },
+ {
+  "name": "inner whitespace is kept",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "a  b",
+   "text": "line one\nline two\ttab"
+  },
+  "expected": "query: [app: Example Shop] [cat: promo] [channel: marketing] a  b. line one\nline two\ttab"
+ },
+ {
+  "name": "whitespace only title and text",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": "promo",
+   "channel": "marketing",
+   "title": " \n ",
+   "text": "\t\t"
+  },
+  "expected": "query: [app: Example Shop] [cat: promo] [channel: marketing] . "
+ },
+ {
+  "name": "every python whitespace character is stripped",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "\t\n\u000b\f\r\u001c\u001d\u001e\u001f \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000x\t\n\u000b\f\r\u001c\u001d\u001e\u001f \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000",
+   "text": "\t\n\u000b\f\r\u001c\u001d\u001e\u001f \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+  },
+  "expected": "query: [app: Example Shop] [cat: promo] [channel: marketing] x. "
+ },
+ {
+  "name": "non-breaking spaces are stripped",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "\u00a0\u2007\u202fTitle\u00a0",
+   "text": "\u0085text\u3000"
+  },
+  "expected": "query: [app: Example Shop] [cat: promo] [channel: marketing] Title. text"
+ },
+ {
+  "name": "zero width characters are not stripped",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "\u200bTitle\ufeff",
+   "text": "\u180etext\u2060"
+  },
+  "expected": "query: [app: Example Shop] [cat: promo] [channel: marketing] \u200bTitle\ufeff. \u180etext\u2060"
+ },
+ {
+  "name": "control characters that are not whitespace stay",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "\u0001a\u0000",
+   "text": "\u007f"
+  },
+  "expected": "query: [app: Example Shop] [cat: promo] [channel: marketing] \u0001a\u0000. \u007f"
+ },
+ {
+  "name": "ukrainian with placeholders",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "\u041f\u043e\u0448\u0442\u0430",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "[\u041a\u041e\u041d\u0422\u0410\u041a\u0422]",
+   "text": "[\u0406\u041c'\u042f], \u0437\u043d\u0438\u0436\u043a\u0438 \u0434\u043e [\u0421\u0423\u041c\u0410] \u0442\u0456\u043b\u044c\u043a\u0438 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456"
+  },
+  "expected": "query: [app: \u041f\u043e\u0448\u0442\u0430] [cat: promo] [channel: marketing] [\u041a\u041e\u041d\u0422\u0410\u041a\u0422]. [\u0406\u041c'\u042f], \u0437\u043d\u0438\u0436\u043a\u0438 \u0434\u043e [\u0421\u0423\u041c\u0410] \u0442\u0456\u043b\u044c\u043a\u0438 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456"
+ },
+ {
+  "name": "emoji and combining marks",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "\ud83d\udd25 \ud83d\udc68\u200d\ud83d\udc69",
+   "text": "\u00e9 \ud83c\uddfa\ud83c\udde6"
+  },
+  "expected": "query: [app: Example Shop] [cat: promo] [channel: marketing] \ud83d\udd25 \ud83d\udc68\u200d\ud83d\udc69. \u00e9 \ud83c\uddfa\ud83c\udde6"
+ },
+ {
+  "name": "title ending with a period",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "Done.",
+   "text": ""
+  },
+  "expected": "query: [app: Example Shop] [cat: promo] [channel: marketing] Done.. "
+ },
+ {
+  "name": "braces and percent signs are literal",
+  "item": {
+   "app": "com.example.shop",
+   "app_label": "Example Shop",
+   "category": "promo",
+   "channel": "marketing",
+   "title": "{app}",
+   "text": "%s ${x} [cat: y]"
+  },
+  "expected": "query: [app: Example Shop] [cat: promo] [channel: marketing] {app}. %s ${x} [cat: y]"
+ }
+]

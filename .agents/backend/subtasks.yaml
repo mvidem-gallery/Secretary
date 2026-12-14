@@ -1,0 +1,40 @@
+tasks:
+  - run: 2026-12-14T13-28-40-backend-9dfc
+    prompt: "0004"
+    branch: feat/on-device-classifier
+    title: on-device classifier, laptop export, target 1000
+    subtasks:
+      - id: 1
+        title: Raise the dataset, labeling and milestone target to 1000
+        done_when: Gradle unit tests pass with the new target and the milestone1000Notified flag
+        status: done
+        change: be-0013
+      - id: 2
+        title: Add the shared build_text fixture and the Kotlin buildText
+        done_when: pytest and the Kotlin parity test read server/tests/fixtures/build_text_cases.json and pass
+        status: done
+        change: be-0013
+      - id: 3
+        title: Add export-mobile (classifier.json, encoder.onnx, golden.json)
+        done_when: server tests pass, including score equality with predict_proba and tokenizer parity on a synthetic model
+        status: done
+        change: be-0013
+      - id: 4
+        title: Add ModelRepository (import, delete, status, use-model and threshold settings)
+        done_when: unit tests for import, rejection, delete and settings pass
+        status: done
+        change: be-0013
+      - id: 5
+        title: Add OnDeviceClassifier with the ONNX Runtime encoder and wire it instead of the server slot
+        done_when: unit tests with a fake encoder pass and the debug build compiles with ONNX Runtime
+        status: done
+        change: be-0013
+      - id: 6
+        title: Record the interfaces and follow-ups for Frontend
+        done_when: README and a request file list the ModelRepository API
+        status: done
+      - id: 7
+        title: Tokenize in Kotlin and export an encoder without onnxruntime-extensions
+        done_when: Gradle unit tests and pytest pass, including Kotlin ids equal to tokenizers ids on the committed fixture
+        status: done
+        change: be-0013

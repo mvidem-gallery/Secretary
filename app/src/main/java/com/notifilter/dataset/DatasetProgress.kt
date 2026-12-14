@@ -7,12 +7,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 
-/** Spec 7.3: `uniqueCount`, `manuallyLabeled`, `target = 350`; the labeling target grows by the next-batch size. */
+/** Spec 7.3: `uniqueCount`, `manuallyLabeled`, `target = 1000`; the labeling target grows by the next-batch size. */
 data class DatasetProgress(
     val uniqueCount: Int,
     val manuallyLabeled: Int,
     val target: Int = AppSettingsRepository.DATASET_TARGET,
-    /** Manual-label count at which the labeling flow is "done" (350 first, then +150 per further batch). */
+    /** Manual-label count at which the labeling flow is "done" (1000 first, then +150 per further batch). */
     val labelingTarget: Int = target,
     val nextBatchSize: Int = AppSettingsRepository.DEFAULT_NEXT_BATCH,
 ) {
