@@ -15,7 +15,7 @@
     <string name="label_rule_reason">%1$s · %2$s</string>
     <string name="label_done_title">Готово</string>
     <string name="label_done_stats">Важливо: %1$d · Шум: %2$d</string>
-    <string name="label_done_server">Коли сервер буде підключено, модель навчиться на цих даних.</string>
+    <string name="label_done_steps">Що далі:\n1. Експортуйте датасет.\n2. Натренуйте модель на ноутбуці: команда train, потім export-mobile.\n3. Імпортуйте файл моделі в Налаштування > Модель.</string>
     <string name="label_export">Експортувати датасет</string>
     <string name="label_next_batch">Розмітити ще</string>
     <string name="label_empty">Немає записів для розмітки. Нові з\'являться, коли надійдуть сповіщення.</string>

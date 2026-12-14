@@ -41,6 +41,7 @@ import com.notifilter.R
 import com.notifilter.data.repo.RulesSource
 import com.notifilter.data.repo.SettingsSource
 import com.notifilter.ui.common.LabeledValue
+import com.notifilter.ui.common.SHOW_SERVER_UI
 import com.notifilter.ui.common.ScreenScaffold
 import com.notifilter.ui.common.SectionCard
 import com.notifilter.ui.common.SwitchRow
@@ -115,6 +116,7 @@ fun SettingsRoute(
     serverViewModel: ServerViewModel = hiltViewModel(),
     onOpenDebug: () -> Unit = {},
     hintViewModel: DeviceHintViewModel = hiltViewModel(),
+    onOpenModel: () -> Unit = {},
 ) {
     val server by serverViewModel.state.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -129,6 +131,7 @@ fun SettingsRoute(
         onOpenListener = { context.startSafely(listenerSettingsIntent()) },
         onOpenBattery = { context.startSafely(batteryExemptionIntent(context)) },
         onOpenDataset = onOpenDataset,
+        onOpenModel = onOpenModel,
         onRemoveAction = viewModel::removeAction,
         onSnooze = viewModel::snooze,
         onSummary = viewModel::setSummary,
@@ -168,6 +171,7 @@ fun SettingsScreen(
     onSummary: (enabled: Boolean, minute: Int) -> Unit = { _, _ -> },
     onRetention: (days: Int) -> Unit = {},
     serverBlock: @Composable () -> Unit = {},
+    onOpenModel: () -> Unit = {},
 ) {
     var pickTime by remember { mutableStateOf(false) }
     ScreenScaffold(stringResource(R.string.title_settings)) { padding ->
@@ -245,7 +249,13 @@ fun SettingsScreen(
                 Text(stringResource(R.string.set_sensitive_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
-            serverBlock()
+            if (SHOW_SERVER_UI) serverBlock()
+
+            SectionCard(stringResource(R.string.set_model_section)) {
+                OutlinedButton(onClick = onOpenModel, modifier = Modifier.testTag("open_model")) {
+                    Text(stringResource(R.string.title_model))
+                }
+            }
 
             SectionCard(stringResource(R.string.set_dataset)) {
                 OutlinedButton(onClick = onOpenDataset) { Text(stringResource(R.string.title_dataset)) }

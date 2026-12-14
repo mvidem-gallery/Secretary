@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
@@ -28,7 +29,7 @@ class LabelingScreenTest {
         postedAt = 0L, ruleDecision = "REMOVE", ruleReason = "Слово \"знижк\"", doubtful = true,
     )
     private val state = LabelingState(
-        current = card, remaining = 10, labeled = 124, target = 350, important = 80, noise = 44, canUndo = false,
+        current = card, remaining = 10, labeled = 124, target = 1000, important = 80, noise = 44, canUndo = false,
     )
 
     private val calls = mutableListOf<String>()
@@ -50,7 +51,7 @@ class LabelingScreenTest {
     @Test
     fun showsCardAndProgress() {
         show(state)
-        compose.onNodeWithText("124 / 350").assertIsDisplayed()
+        compose.onNodeWithText("124 / 1000").assertIsDisplayed()
         compose.onNodeWithText("Shop").assertIsDisplayed()
         compose.onNodeWithText("Знижки до 50%").assertIsDisplayed()
     }
@@ -104,20 +105,23 @@ class LabelingScreenTest {
         }
         compose.onNodeWithTag("label_card").performTouchInput { swipeRight() }
         compose.waitForIdle()
-        compose.onNodeWithText("125 / 350").assertIsDisplayed()
+        compose.onNodeWithText("125 / 1000").assertIsDisplayed()
         compose.onNodeWithText("Код 1234").assertIsDisplayed()
         compose.onNodeWithTag("btn_undo").assertIsEnabled().performClick()
-        compose.onNodeWithText("124 / 350").assertIsDisplayed()
+        compose.onNodeWithText("124 / 1000").assertIsDisplayed()
         compose.onNodeWithText("Знижки до 50%").assertIsDisplayed()
     }
 
     @Test
-    fun finishedShowsStatsExportAndServerText() {
-        show(state.copy(current = null, labeled = 350))
+    fun finishedShowsStatsExportAndLaptopSteps() {
+        show(state.copy(current = null, labeled = 1000))
         compose.onNodeWithText("Готово").assertIsDisplayed()
         compose.onNodeWithText("Важливо: 80 · Шум: 44").assertIsDisplayed()
-        compose.onNodeWithText("Коли сервер буде підключено, модель навчиться на цих даних.").assertIsDisplayed()
-        compose.onNodeWithText("Експортувати датасет").performClick()
+        compose.onNodeWithText("1. Експортуйте датасет", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("export-mobile", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Налаштування > Модель", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("сервер", substring = true, ignoreCase = true).assertDoesNotExist()
+        compose.onNodeWithText("Експортувати датасет").performScrollTo().performClick()
         assertEquals(listOf("export"), calls)
     }
 }

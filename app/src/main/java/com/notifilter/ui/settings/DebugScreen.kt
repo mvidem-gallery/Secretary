@@ -28,9 +28,11 @@ import com.notifilter.data.remote.ServerSettingsSource
 import com.notifilter.dataset.debug.CounterResult
 import com.notifilter.dataset.debug.CounterStatus
 import com.notifilter.dataset.debug.DebugTools
+import com.notifilter.ui.common.SHOW_SERVER_UI
 import com.notifilter.ui.common.ScreenScaffold
 import com.notifilter.ui.common.SectionCard
 import com.notifilter.ui.common.SwitchRow
+import com.notifilter.ui.state.DATASET_TARGET
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -63,7 +65,7 @@ class DebugViewModel @Inject constructor(
     }
 
     fun setCounter() {
-        viewModelScope.launch { message.value = DebugMessage.Counter(tools.setCounterTo349()) }
+        viewModelScope.launch { message.value = DebugMessage.Counter(tools.setCounterBelowTarget()) }
     }
 
     fun removeSynthetic() {
@@ -109,6 +111,7 @@ fun DebugScreen(
     onCounter: () -> Unit = {},
     onRemove: () -> Unit = {},
     onFakeModel: (Boolean) -> Unit = {},
+    target: Int = DATASET_TARGET,
 ) {
     ScreenScaffold(stringResource(R.string.title_debug), onBack = onBack) { padding ->
         Column(
@@ -121,10 +124,10 @@ fun DebugScreen(
                     Text(stringResource(R.string.debug_post))
                 }
             }
-            SectionCard(stringResource(R.string.debug_counter)) {
-                Text(stringResource(R.string.debug_counter_desc), style = MaterialTheme.typography.bodySmall)
+            SectionCard(stringResource(R.string.debug_counter, target - 1)) {
+                Text(stringResource(R.string.debug_counter_desc, target), style = MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick = onCounter, modifier = Modifier.testTag("debug_counter")) {
-                    Text(stringResource(R.string.debug_counter))
+                    Text(stringResource(R.string.debug_counter, target - 1))
                 }
                 OutlinedButton(onClick = onRemove, modifier = Modifier.testTag("debug_remove")) {
                     Text(stringResource(R.string.debug_remove))
@@ -133,15 +136,18 @@ fun DebugScreen(
             if (last != null) {
                 Text(messageText(last), Modifier.testTag("debug_message"), color = MaterialTheme.colorScheme.primary)
             }
-            SectionCard(stringResource(R.string.set_debug_fake)) {
-                SwitchRow(
-                    title = stringResource(R.string.set_debug_fake),
-                    checked = useFakeModel,
-                    onCheckedChange = onFakeModel,
-                    description = stringResource(R.string.set_debug_fake_desc),
-                    modifier = Modifier.testTag("server_debug_row"),
-                    switchModifier = Modifier.testTag("server_debug_fake"),
-                )
+            // The fake model stands in for the server, which decides nothing while the model runs on the phone.
+            if (SHOW_SERVER_UI) {
+                SectionCard(stringResource(R.string.set_debug_fake)) {
+                    SwitchRow(
+                        title = stringResource(R.string.set_debug_fake),
+                        checked = useFakeModel,
+                        onCheckedChange = onFakeModel,
+                        description = stringResource(R.string.set_debug_fake_desc),
+                        modifier = Modifier.testTag("server_debug_row"),
+                        switchModifier = Modifier.testTag("server_debug_fake"),
+                    )
+                }
             }
         }
     }

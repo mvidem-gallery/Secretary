@@ -1,0 +1,60 @@
+# Writer: frontend only.
+tasks:
+  - run: 2026-12-14T13-29-39-frontend-715e
+    prompt: "0004"
+    branch: feat/model-settings-screen
+    title: on-device inference UI, part 1
+    subtasks:
+      - id: 1
+        title: Drive the dataset target shown in the UI from one value
+        done_when: no literal 350 left in ui/ and res strings; assembleDebug passes
+        status: done
+        change: fe-0010
+        note: null
+      - id: 2
+        title: Explain the laptop steps on the Done screen and hide the server UI
+        done_when: LabelingScreenTest and HomeScreenTest pass on the emulator
+        status: done
+        change: fe-0010
+        note: null
+      - id: 3
+        title: Add ModelUiState, the ModelController seam and ModelSettingsScreen with previews
+        done_when: ModelSettingsScreenTest passes on the emulator
+        status: done
+        change: fe-0010
+        note: null
+      - id: 4
+        title: Add the Settings entry, the model route and the Home model card
+        done_when: HomeScreenTest and SettingsScreen tests pass; assembleDebug lint passes
+        status: done
+        change: fe-0010
+        note: null
+  - run: 2026-12-14T14-28-06-frontend-c95c
+    prompt: "0004"
+    branch: feat/model-screen-wiring
+    title: connect the Model screen to the real model
+    subtasks:
+      - id: 1
+        title: Replace NoModelController with an adapter over ModelRepository and use p_important thresholds
+        done_when: ModelControllerTest compiles (compileDebugAndroidTestKotlin); assembleDebug passes
+        status: done
+        change: fe-0011
+        note: not run on a device (the brief forbids starting an emulator)
+      - id: 2
+        title: Fix the threshold hint and show a failed re-import on the still installed model
+        done_when: ModelSettingsScreenTest compiles (compileDebugAndroidTestKotlin)
+        status: done
+        change: fe-0011
+        note: not run on a device (the brief forbids starting an emulator)
+      - id: 3
+        title: Show 1000 everywhere, use setCounterBelowTarget and hide the fake-model toggle
+        done_when: no 350 or 349 left in ui/, res and androidTest; compileDebugAndroidTestKotlin passes
+        status: done
+        change: fe-0011
+        note: not run on a device (the brief forbids starting an emulator)
+      - id: 4
+        title: Run the full checks, register the change and land
+        done_when: assembleDebug lint and compileDebugAndroidTestKotlin pass; merge.py land succeeds
+        status: done
+        change: fe-0011
+        note: reviewed-ok; connectedDebugAndroidTest left out on the brief's instruction

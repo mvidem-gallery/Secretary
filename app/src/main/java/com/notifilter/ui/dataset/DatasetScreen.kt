@@ -34,6 +34,7 @@ import com.notifilter.dataset.DatasetProgressTracker
 import com.notifilter.dataset.LabelResolver
 import kotlinx.coroutines.flow.combine
 import com.notifilter.ui.common.LabeledValue
+import com.notifilter.ui.common.SHOW_SERVER_UI
 import com.notifilter.ui.common.ScreenScaffold
 import com.notifilter.ui.common.SectionCard
 import com.notifilter.ui.state.DatasetBrowseSource
@@ -176,15 +177,17 @@ fun DatasetScreen(
                 enabled = state.canDelete,
             ) { Text(stringResource(R.string.dataset_clear)) }
 
-            SectionCard(stringResource(R.string.dataset_sync_title), Modifier.testTag("dataset_sync")) {
-                val sync = state.sync
-                val status = when {
-                    !sync.connected -> stringResource(R.string.dataset_sync_off)
-                    !sync.sendLabels -> stringResource(R.string.dataset_sync_labels_off)
-                    else -> stringResource(R.string.dataset_sync_progress, sync.synced, sync.synced + sync.pending)
+            if (SHOW_SERVER_UI) {
+                SectionCard(stringResource(R.string.dataset_sync_title), Modifier.testTag("dataset_sync")) {
+                    val sync = state.sync
+                    val status = when {
+                        !sync.connected -> stringResource(R.string.dataset_sync_off)
+                        !sync.sendLabels -> stringResource(R.string.dataset_sync_labels_off)
+                        else -> stringResource(R.string.dataset_sync_progress, sync.synced, sync.synced + sync.pending)
+                    }
+                    Text(status, Modifier.testTag("dataset_sync_status"), style = MaterialTheme.typography.bodyLarge)
+                    OutlinedButton(onClick = onServerSettings) { Text(stringResource(R.string.dataset_sync_settings)) }
                 }
-                Text(status, Modifier.testTag("dataset_sync_status"), style = MaterialTheme.typography.bodyLarge)
-                OutlinedButton(onClick = onServerSettings) { Text(stringResource(R.string.dataset_sync_settings)) }
             }
         }
     }
