@@ -116,3 +116,33 @@ reviews:
   ops-0003:
     verdict: reviewed-ok
     notes: Ignores training venv, models, assets, embedding cache and JSONL exports (fixtures excepted).
+  ops-0004:
+    verdict: reviewed-flagged
+    commit_sha: 9bf7d802e5cee87d0400fc9adfd3b8ae4afe6fe5
+    patch_id: c0483cf7a55f82fcaecdccd8404f48861dc0cb1a
+    notes: Drop onnxruntime-extensions-android (about 90 MB of the APK, 4 KB-aligned native libs fail on 16 KB page devices); keep onnxruntime-android only. Tokenizer becomes pure Kotlin.
+  ops-0005:
+    verdict: reviewed-ok
+    commit_sha: bb1db3daf6bad82c14a6300343547e534c163fd0
+    patch_id: 2e72d15b1dc5272398d96855c17a0c6f6268a3f7
+    notes: onnxruntime-android only, 16 KB aligned. Release APK 84.2 MB; size cut follows in a separate change.
+  ops-0006:
+    verdict: reviewed-ok
+    commit_sha: 52d0355623ccb9ec01827eb62945e20ac52c5bb0
+    patch_id: 2c01176011a00b3ac023491c202ce516626b0ca8
+    notes: Release arm64-v8a only with compressed native libs (84.2 to 16.4 MB), 16 KB alignment verified; debug keeps x86_64.
+  fe-0010:
+    verdict: reviewed-ok
+    commit_sha: fbf69d411395a9dbbfeb94c15734970711217be1
+    patch_id: 455483cf2fb63ccc13075c4913ee4021df57b58a
+    notes: Model screen, Home card, Done steps, server UI hidden. model_threshold_hint has the direction reversed (higher threshold removes more); fixed in the wiring run.
+  be-0013:
+    verdict: reviewed-ok
+    commit_sha: 71e5b4479aece4f836ff564c93b4b3eed63f010b
+    patch_id: 0bd96239682bc45998c8f3356075bed8363d8d15
+    notes: Target 1000, export-mobile, Kotlin buildText and tokenizer with parity fixtures, OnDeviceClassifier (rules keep the decision on any failure), zip import limited to known names and 800 MB. Real e5 model and on-device ORT unverified.
+  fe-0011:
+    verdict: reviewed-ok
+    commit_sha: 48b4974e8ea5342c963a604e6a14fe016496415b
+    patch_id: 625f8a27c02d8ae4c6941b9fc62844591169192a
+    notes: Model screen and Home card over ModelRepository, import errors in Ukrainian, threshold hint fixed, UI on 1000. Instrumented tests compiled, not run (low memory).
